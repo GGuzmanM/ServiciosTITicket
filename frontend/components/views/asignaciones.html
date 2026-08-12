@@ -1,0 +1,21 @@
+<div id="page-asignaciones" class="page">
+  <div class="section-header">
+    <h2>Asignaciones de Activos</h2>
+    <div class="flex gap-2" style="align-items:center;">
+      <button class="btn btn-primary" id="btn-nueva-asignacion">🔗 Nueva asignación</button>
+    </div>
+  </div>
+  <div class="stats-grid" style="margin-bottom:20px;">
+    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value stat-blue" id="asign-stat-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Activas</div><div class="stat-value stat-green" id="asign-stat-activas">0</div></div>
+    <div class="stat-card"><div class="stat-label">Devueltas</div><div class="stat-value stat-warn" id="asign-stat-devueltas">0</div></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>N° Acta</th><th>Activo</th><th>Código</th><th>Asignado a</th><th>Área</th><th>F. Entrega</th><th>F. Devolución</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tbody-asignaciones"></tbody>
+      </table>
+    </div>
+  </div>
+</div>

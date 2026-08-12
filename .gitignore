@@ -1,0 +1,26 @@
+# Python & Byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Entornos virtuales
+venv/
+env/
+ENV/
+
+# Base de datos local SQLite
+database/*.db
+
+# Archivos de entorno y credenciales
+.env
+
+# Archivos temporales de IDE
+.vscode/
+.idea/
+
+# OS / System
+Thumbs.db
+Desktop.ini
+.DS_Store

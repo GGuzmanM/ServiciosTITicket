@@ -1,0 +1,14 @@
+<div class="modal-overlay" id="modal-reemplazar-comp">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><h3>🔄 Reemplazar componente</h3><button class="modal-close" data-close="modal-reemplazar-comp">✕</button></div>
+    <div id="reemplazar-info" style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:13px;"></div>
+    <div class="form-group" style="margin-bottom:14px;"><label>Activo de reemplazo disponible</label>
+      <select class="select" id="reemplazar-select"><option value="">— Seleccionar —</option></select></div>
+    <div class="form-group" style="margin-bottom:4px;"><label>Motivo del reemplazo</label>
+      <input class="input" id="reemplazar-motivo" placeholder="Ej: falla de hardware, actualización..."></div>
+    <div class="modal-actions">
+      <button class="btn" data-close="modal-reemplazar-comp">Cancelar</button>
+      <button class="btn btn-primary" id="btn-confirm-reemplazo">✅ Confirmar reemplazo</button>
+    </div>
+  </div>
+</div>

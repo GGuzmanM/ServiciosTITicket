@@ -1,0 +1,35 @@
+<div class="modal-overlay" id="modal-nuevo-activo">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-activo-title">➕ Registrar / Editar activo</h3>
+      <button class="modal-close" data-close="modal-nuevo-activo">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tipo de activo</label>
+        <select class="select" id="a-tipo">
+          <option>Laptop</option><option>Desktop / CPU</option><option>Monitor</option><option>Teclado</option><option>Mouse</option><option>Impresora</option><option>Teléfono móvil</option><option>Switch</option><option>Router</option><option>UPS</option><option>Servidor</option><option>Cargador</option><option>Lector de códigos</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Código / Sticker <span style="color:var(--accent);font-size:10px;">AUTO</span></label>
+        <input class="input" id="a-codigo" readonly style="opacity:.8;font-family:var(--mono);font-weight:500;color:var(--accent);">
+      </div>
+      <div class="form-group"><label>Marca</label><input class="input" id="a-marca" placeholder="Dell, HP, Lenovo..."></div>
+      <div class="form-group"><label>Modelo</label><input class="input" id="a-modelo" placeholder="XPS 15, EliteBook..."></div>
+      <div class="form-group"><label>N° de serie</label><input class="input" id="a-serie" placeholder="SN-XXXXXXXX"></div>
+      <div class="form-group"><label>Estado</label>
+        <select class="select" id="a-estado"><option>Disponible</option><option>Asignado</option><option>En mantenimiento</option><option>Dado de baja</option></select>
+      </div>
+      <div class="form-group full"><label>Observaciones</label><input class="input" id="a-obs" placeholder="Detalles adicionales..."></div>
+      <div class="form-group full" id="a-pwd-group" style="display:none;">
+        <label>🔐 Contraseña del equipo</label>
+        <div class="pwd-field"><input class="input" id="a-pwd" type="password" placeholder="PIN, contraseña de Windows/iOS..."><button class="pwd-toggle" data-toggle-pwd="a-pwd">👁</button></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-close="modal-nuevo-activo">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-activo">💾 Guardar activo</button>
+    </div>
+  </div>
+</div>

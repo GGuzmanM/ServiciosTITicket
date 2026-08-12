@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AssetTI — Gestión de Activos Tecnológicos</title>
+  
+  <!-- Fuentes Google -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Librería jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <!-- Estilos CSS Modularizados (Capa de Presentación) -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- PÁGINA DE LOGIN -->
+  <div id="login-page">
+    <div class="login-box">
+      <div class="login-logo">
+        <span class="big-icon">🖥️</span>
+        <h1>Asset<span>TI</span></h1>
+        <p>Sistema de Gestión de Activos Tecnológicos</p>
+      </div>
+      <div class="login-form">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input class="input" id="login-user" type="text" value="admin@pymcourier.pe">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="pwd-field">
+            <input class="input" id="login-pass" type="password" value="1234">
+            <button class="pwd-toggle" onclick="UI.togglePwd('login-pass',this)">👁</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-center;padding:10px;" onclick="App.doLogin()">Iniciar Sesión</button>
+      </div>
+      <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;">SuperAdmin: admin@pymcourier.pe / 1234</p>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL (SPA) -->
+  <div id="app" class="hidden" style="display:flex;width:100%;height:100vh;">
+    
+    <!-- SIDEBAR DE NAVEGACIÓN -->
+    <aside id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🖥️</div>
+        <div class="brand-text">Asset<span>TI</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle" onclick="App.toggleSidebar()">◀</button>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Principal</div>
+        <div class="nav-item active" onclick="App.navigate('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></div>
+        <div class="nav-section-label">Gestión</div>
+        <div class="nav-item" onclick="App.navigate('activos',this)"><span class="nav-icon">💻</span><span class="nav-label">Activos</span></div>
+        <div class="nav-item nav-sub" onclick="App.navigate('asignaciones',this)"><span class="nav-icon">🔗</span><span class="nav-label">Asignaciones</span></div>
+        <div class="nav-item nav-sub" onclick="App.navigate('combos',this)"><span class="nav-icon">📦</span><span class="nav-label">Combos de equipo</span></div>
+        <div class="nav-item" onclick="App.navigate('correos',this)"><span class="nav-icon">📧</span><span class="nav-label">Correos</span></div>
+        <div class="nav-item" onclick="App.navigate('reportes',this)"><span class="nav-icon">📋</span><span class="nav-label">Reportes</span><span class="nav-badge" id="badge-reportes">0</span></div>
+        <div class="nav-section-label">Cuenta</div>
+        <div class="nav-item" onclick="App.navigate('perfil',this)"><span class="nav-icon">👤</span><span class="nav-label">Mi Perfil</span></div>
+        <div class="nav-item" onclick="App.navigate('usuarios',this)"><span class="nav-icon">👥</span><span class="nav-label">Usuarios</span></div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="nav-item" onclick="App.doLogout()" style="color:var(--danger);"><span class="nav-icon" style="color:var(--danger);">🚪</span><span class="nav-label">Cerrar Sesión</span></div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div id="main">
+      <header id="topbar">
+        <span class="topbar-title" id="topbar-title">Inicio</span>
+        <div class="topbar-clock"><span class="clock-time" id="clock-time">--:--:--</span><span class="clock-date" id="clock-date">--</span></div>
+        <div class="topbar-avatar" title="SuperAdmin">SA</div>
+      </header>
+      
+      <main id="content">
+
+        <!-- HOME -->
+        <div id="page-home" class="page active">
+          <div class="home-grid">
+            <div>
+              <div class="stats-grid">
+                <div class="stat-card"><div class="stat-label">Total Activos</div><div class="stat-value stat-blue" id="hs-total">0</div><div class="stat-sub">inventariados</div></div>
+                <div class="stat-card"><div class="stat-label">Asignados</div><div class="stat-value stat-green" id="hs-asig">0</div><div class="stat-sub">en uso</div></div>
+                <div class="stat-card"><div class="stat-label">Disponibles</div><div class="stat-value stat-warn" id="hs-disp">0</div><div class="stat-sub">libres</div></div>
+                <div class="stat-card"><div class="stat-label">Incidencias</div><div class="stat-value stat-red" id="hs-inc">0</div><div class="stat-sub">abiertas</div></div>
+              </div>
+              <div class="card">
+                <div class="section-header"><h2>Últimas asignaciones</h2></div>
+                <div class="table-wrap"><table><thead><tr><th>Activo</th><th>Asignado a</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="home-asig-tbody"></tbody></table></div>
+              </div>
+            </div>
+            <div class="alerts-section">
+              <div class="card card-sm">
+                <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">⚡ Alertas del sistema</h2>
+                <div class="maint-placeholder"><p>🔔</p><p style="font-weight:500;color:var(--text2);margin-bottom:4px;">Alertas de mantenimiento</p><p>Próximamente: notificaciones preventivas con 5 días laborables de anticipación</p></div>
+              </div>
+              <div class="card card-sm">
+                <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">📌 Accesos rápidos</h2>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button class="btn" style="width:100%;justify-content:flex-start;" onclick="App.navigate('activos',null);setTimeout(()=>App.openModal('modal-nuevo-activo'),100)">➕ Nuevo activo</button>
+                  <button class="btn" style="width:100%;justify-content:flex-start;" onclick="App.navigate('combos',null)">📦 Gestionar combos</button>
+                  <button class="btn" style="width:100%;justify-content:flex-start;" onclick="App.navigate('reportes',null)">📋 Crear reporte</button>
+                </div>
+              </div>
+              <div class="card card-sm">
+                <h2 style="font-size:14px;margin-bottom:10px;color:var(--text2);">👤 Sesión actual</h2>
+                <p style="font-size:13px;"><strong>Super Admin</strong></p>
+                <p class="text-sm text-muted">admin@pymcourier.pe</p>
+                <span class="role-pill role-superadmin" style="margin-top:8px;display:inline-block;">Super Administrador</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVOS TI -->
+        <div id="page-activos" class="page">
+          <div class="section-header">
+            <h2>Activos TI</h2>
+            <div class="flex gap-2">
+              <button class="btn btn-primary" onclick="App.openModal('modal-nuevo-activo')">➕ Nuevo activo</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Código / Sticker</th><th>Tipo</th><th>Marca / Modelo</th><th>Serie</th><th>Combo</th><th>Estado</th><th>Asignado a</th><th>Acciones</th></tr></thead>
+                <tbody id="tbody-activos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ASIGNACIONES -->
+        <div id="page-asignaciones" class="page">
+          <div class="section-header">
+            <h2>Asignaciones de Activos</h2>
+            <div class="flex gap-2" style="align-items:center;">
+              <button class="btn btn-primary" onclick="App.openModal('modal-nueva-asignacion')">🔗 Nueva asignación</button>
+            </div>
+          </div>
+          <div class="stats-grid" style="margin-bottom:20px;">
+            <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value stat-blue" id="asign-stat-total">0</div></div>
+            <div class="stat-card"><div class="stat-label">Activas</div><div class="stat-value stat-green" id="asign-stat-activas">0</div></div>
+            <div class="stat-card"><div class="stat-label">Devueltas</div><div class="stat-value stat-warn" id="asign-stat-devueltas">0</div></div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>N° Acta</th><th>Activo</th><th>Código</th><th>Asignado a</th><th>Área</th><th>F. Entrega</th><th>F. Devolución</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="tbody-asignaciones"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMBOS -->
+        <div id="page-combos" class="page">
+          <div class="section-header">
+            <h2>Combos de Equipo</h2>
+            <div class="flex gap-2">
+              <button class="btn btn-primary" onclick="App.openModal('modal-nuevo-combo')">📦 Nuevo combo</button>
+            </div>
+          </div>
+          <div id="combos-container"></div>
+        </div>
+
+        <!-- CORREOS -->
+        <div id="page-correos" class="page">
+          <div class="section-header">
+            <h2>Gestión de Correos</h2>
+            <div class="flex gap-2">
+              <button class="btn btn-primary" onclick="App.openModal('modal-nuevo-correo')">➕ Nuevo correo</button>
+            </div>
+          </div>
+          <div class="card"><div class="table-wrap"><table><thead><tr><th>Correo</th><th>Tipo</th><th>Asignado a</th><th>Área</th><th>Contraseña</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-correos"></tbody></table></div></div>
+        </div>
+
+        <!-- REPORTES -->
+        <div id="page-reportes" class="page">
+          <div class="section-header">
+            <h2>Reportes de Incidencias</h2>
+            <button class="btn btn-primary" onclick="App.openModal('modal-nueva-incidencia')">➕ Nueva incidencia</button>
+          </div>
+          <div class="card"><div class="table-wrap"><table><thead><tr><th>N°</th><th>Usuario</th><th>Tipo</th><th>Descripción</th><th>Prioridad</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="tbody-reportes"></tbody></table></div></div>
+        </div>
+
+        <!-- PERFIL -->
+        <div id="page-perfil" class="page">
+          <div style="max-width:700px;">
+            <div class="card mb-4">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+                <div style="width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;">SA</div>
+                <div><h2 style="font-size:16px;margin-bottom:2px;">Super Administrador</h2><p class="text-sm text-muted">admin@pymcourier.pe</p><span class="role-pill role-superadmin" style="margin-top:6px;display:inline-block;">Super Admin</span></div>
+              </div>
+              <hr class="divider">
+              <h3 style="font-size:13px;color:var(--text2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;">Mis Activos Asignados</h3>
+              <div id="perfil-activos"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- USUARIOS -->
+        <div id="page-usuarios" class="page">
+          <div class="section-header">
+            <h2>Usuarios del sistema</h2>
+            <button class="btn btn-primary" onclick="App.openModal('modal-nuevo-usuario')">➕ Nuevo usuario</button>
+          </div>
+          <div class="card"><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Correo sistema</th><th>Contraseña</th><th>Rol</th><th>Área</th><th>Activos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-usuarios"></tbody></table></div></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== MODALES DE LA APLICACIÓN ===== -->
+
+  <!-- NUEVO ACTIVO -->
+  <div class="modal-overlay" id="modal-nuevo-activo">
+    <div class="modal">
+      <div class="modal-header"><h3>➕ Registrar / Editar activo</h3><button class="modal-close" onclick="App.closeModal('modal-nuevo-activo')">✕</button></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Tipo de activo</label>
+          <select class="select" id="a-tipo" onchange="UI.generarCodigoActivo()">
+            <option>Laptop</option><option>Desktop / CPU</option><option>Monitor</option><option>Teclado</option><option>Mouse</option><option>Impresora</option><option>Teléfono móvil</option><option>Switch</option><option>Router</option><option>UPS</option><option>Servidor</option><option>Cargador</option><option>Lector de códigos</option><option>Otro</option>
+          </select></div>
+        <div class="form-group"><label>Código / Sticker <span style="color:var(--accent);font-size:10px;">AUTO</span></label>
+          <input class="input" id="a-codigo" readonly style="opacity:.8;font-family:var(--mono);font-weight:500;color:var(--accent);">
+        </div>
+        <div class="form-group"><label>Marca</label><input class="input" id="a-marca" placeholder="Dell, HP, Lenovo..."></div>
+        <div class="form-group"><label>Modelo</label><input class="input" id="a-modelo" placeholder="XPS 15, EliteBook..."></div>
+        <div class="form-group"><label>N° de serie</label><input class="input" id="a-serie" placeholder="SN-XXXXXXXX"></div>
+        <div class="form-group"><label>Estado</label>
+          <select class="select" id="a-estado"><option>Disponible</option><option>Asignado</option><option>En mantenimiento</option><option>Dado de baja</option></select></div>
+        <div class="form-group full"><label>Observaciones</label><input class="input" id="a-obs" placeholder="Detalles adicionales..."></div>
+        <div class="form-group full" id="a-pwd-group" style="display:none;">
+          <label>🔐 Contraseña del equipo</label>
+          <div class="pwd-field"><input class="input" id="a-pwd" type="password" placeholder="PIN, contraseña de Windows/iOS..."><button class="pwd-toggle" onclick="UI.togglePwd('a-pwd',this)">👁</button></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="App.closeModal('modal-nuevo-activo')">Cancelar</button>
+        <button class="btn btn-primary" onclick="UI.guardarActivo()">💾 Guardar activo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVO USUARIO -->
+  <div class="modal-overlay" id="modal-nuevo-usuario">
+    <div class="modal">
+      <div class="modal-header"><h3>👤 Crear usuario</h3><button class="modal-close" onclick="App.closeModal('modal-nuevo-usuario')">✕</button></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nombre</label><input class="input" id="u-nombre" placeholder="Nombre"></div>
+        <div class="form-group"><label>Apellido</label><input class="input" id="u-apellido" placeholder="Apellido"></div>
+        <div class="form-group full"><label>Correo de sistema</label><input class="input" id="u-correo" placeholder="ejemplo@pymcourier.pe"></div>
+        <div class="form-group"><label>Rol</label>
+          <select class="select" id="u-rol"><option>Usuario</option><option>Administrador</option><option>Super Admin</option></select></div>
+        <div class="form-group"><label>Área</label>
+          <select class="select" id="u-area"><option value="">— Seleccionar área —</option></select></div>
+        <div class="form-group full"><label>Contraseña inicial</label>
+          <div class="pwd-field"><input class="input" id="u-pwd" type="password" placeholder="Contraseña"><button class="pwd-toggle" onclick="UI.togglePwd('u-pwd',this)">👁</button></div></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="App.closeModal('modal-nuevo-usuario')">Cancelar</button>
+        <button class="btn btn-primary" onclick="UI.guardarUsuario()">💾 Crear usuario</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVA ASIGNACIÓN (WIZARD) -->
+  <div class="modal-overlay" id="modal-nueva-asignacion">
+    <div class="modal">
+      <div class="modal-header"><h3>🔗 Nueva asignación de activo</h3><button class="modal-close" onclick="App.closeModal('modal-nueva-asignacion')">✕</button></div>
+      <div style="display:flex;align-items:center;gap:0;margin-bottom:20px;">
+        <div class="asign-step active" id="step-ind-1"><span class="step-num">1</span><span class="step-lbl">Área</span></div>
+        <div class="step-line"></div>
+        <div class="asign-step" id="step-ind-2"><span class="step-num">2</span><span class="step-lbl">Usuario</span></div>
+        <div class="step-line"></div>
+        <div class="asign-step" id="step-ind-3"><span class="step-num">3</span><span class="step-lbl">Activo</span></div>
+        <div class="step-line"></div>
+        <div class="asign-step" id="step-ind-4"><span class="step-num">4</span><span class="step-lbl">Detalle</span></div>
+      </div>
+      <div id="asign-step-1" class="asign-step-panel">
+        <p class="step-hint">Selecciona el área:</p>
+        <div id="area-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px;"></div>
+        <div class="modal-actions"><button class="btn btn-primary" onclick="UI.asignStep(2)" id="btn-step1-next" disabled>Siguiente →</button></div>
+      </div>
+      <div id="asign-step-2" class="asign-step-panel hidden">
+        <p class="step-hint">Colaboradores en <strong id="area-seleccionada-label">—</strong>:</p>
+        <div id="usuario-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px;"></div>
+        <div class="modal-actions"><button class="btn" onclick="UI.asignStep(1)">← Volver</button><button class="btn btn-primary" onclick="UI.asignStep(3)" id="btn-step2-next" disabled>Siguiente →</button></div>
+      </div>
+      <div id="asign-step-3" class="asign-step-panel hidden">
+        <p class="step-hint">Selecciona activo para <strong id="usuario-seleccionado-label">—</strong>:</p>
+        <input class="input" type="text" id="as-buscar-activo" placeholder="Buscar por tipo, marca, código..." oninput="UI.renderActivosModalCards(this.value)" style="margin-bottom:10px;">
+        <div id="activo-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-height:240px;overflow-y:auto;"></div>
+        <div class="modal-actions"><button class="btn" onclick="UI.asignStep(2)">← Volver</button><button class="btn btn-primary" onclick="UI.asignStep(4)" id="btn-step3-next" disabled>Siguiente →</button></div>
+      </div>
+      <div id="asign-step-4" class="asign-step-panel hidden">
+        <div id="asign-resumen" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;font-size:13px;"></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Fecha de entrega</label><input class="input" id="as-fecha" type="date"></div>
+          <div class="form-group"><label>Estado</label><select class="select" id="as-estado"><option>Activa</option><option>Devuelta</option></select></div>
+          <div class="form-group full"><label>Observaciones / Accesorios</label><input class="input" id="as-obs" placeholder="Condición del equipo, cargador, funda..."></div>
+        </div>
+        <div class="modal-actions"><button class="btn" onclick="UI.asignStep(3)">← Volver</button><button class="btn btn-primary" onclick="UI.guardarAsignacion()">💾 Confirmar asignación</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVO COMBO -->
+  <div class="modal-overlay" id="modal-nuevo-combo">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header"><h3>📦 Crear combo de equipo</h3><button class="modal-close" onclick="App.closeModal('modal-nuevo-combo')">✕</button></div>
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div class="form-group"><label>Tipo de combo</label>
+          <select class="select" id="combo-tipo" onchange="UI.renderComboComponentesForm()">
+            <option value="PC">PC Completo (Desktop)</option>
+            <option value="Laptop">Laptop con cargador</option>
+          </select></div>
+        <div class="form-group"><label>Asignado a</label>
+          <select class="select" id="combo-usuario"><option value="">— Sin asignar —</option></select></div>
+        <div class="form-group full"><label>Observaciones del combo</label>
+          <input class="input" id="combo-obs" placeholder="Detalles generales del combo..."></div>
+      </div>
+      <h4 style="font-size:13px;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;">Componentes</h4>
+      <div id="combo-componentes-form"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="App.closeModal('modal-nuevo-combo')">Cancelar</button>
+        <button class="btn btn-primary" onclick="UI.guardarCombo()">💾 Crear combo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REEMPLAZAR COMPONENTE -->
+  <div class="modal-overlay" id="modal-reemplazar-comp">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header"><h3>🔄 Reemplazar componente</h3><button class="modal-close" onclick="App.closeModal('modal-reemplazar-comp')">✕</button></div>
+      <div id="reemplazar-info" style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:13px;"></div>
+      <div class="form-group" style="margin-bottom:14px;"><label>Activo de reemplazo disponible</label>
+        <select class="select" id="reemplazar-select"><option value="">— Seleccionar —</option></select></div>
+      <div class="form-group" style="margin-bottom:4px;"><label>Motivo del reemplazo</label>
+        <input class="input" id="reemplazar-motivo" placeholder="Ej: falla de hardware, actualización..."></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="App.closeModal('modal-reemplazar-comp')">Cancelar</button>
+        <button class="btn btn-primary" onclick="UI.confirmarReemplazo()">✅ Confirmar reemplazo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL ACTIVO -->
+  <div class="modal-overlay" id="modal-historial">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-header"><h3 id="historial-titulo">🕐 Historial del activo</h3><button class="modal-close" onclick="App.closeModal('modal-historial')">✕</button></div>
+      <div id="historial-activo-info" style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:13px;"></div>
+      <div class="table-wrap"><table><thead><tr><th>Evento</th><th>Combo</th><th>Usuario / Detalle</th><th>Fecha inicio</th><th>Fecha fin</th><th>Estado</th></tr></thead><tbody id="historial-tbody"></tbody></table></div>
+      <div class="modal-actions"><button class="btn" onclick="App.closeModal('modal-historial')">Cerrar</button></div>
+    </div>
+  </div>
+
+  <!-- NUEVO CORREO -->
+  <div class="modal-overlay" id="modal-nuevo-correo">
+    <div class="modal">
+      <div class="modal-header"><h3>📧 Registrar correo corporativo</h3><button class="modal-close" onclick="App.closeModal('modal-nuevo-correo')">✕</button></div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Dirección de correo</label><input class="input" id="c-correo" placeholder="usuario@empresa.com"></div>
+        <div class="form-group"><label>Tipo</label><select class="select" id="c-tipo"><option>Outlook</option><option>Gmail</option><option>Otro</option></select></div>
+        <div class="form-group"><label>Asignado a</label><input class="input" id="c-asignado" placeholder="Nombre del colaborador"></div>
+        <div class="form-group"><label>Área</label><input class="input" id="c-area" placeholder="Área o departamento"></div>
+        <div class="form-group full"><label>Contraseña</label>
+          <div class="pwd-field"><input class="input" id="c-pwd" type="password" placeholder="Contraseña"><button class="pwd-toggle" onclick="UI.togglePwd('c-pwd',this)">👁</button></div></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="App.closeModal('modal-nuevo-correo')">Cancelar</button>
+        <button class="btn btn-primary" onclick="UI.guardarCorreo()">💾 Guardar correo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVA INCIDENCIA -->
+  <div class="modal-overlay" id="modal-nueva-incidencia">
+    <div class="modal">
+      <div class="modal-header"><h3>⚠️ Registrar incidencia</h3><button class="modal-close" onclick="App.closeModal('modal-nueva-incidencia')">✕</button></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Tipo de incidencia</label>
+          <select class="select" id="i-tipo">
+            <option value="Hardware">Hardware</option><option value="Software">Software</option>
+            <option value="Red / Conectividad">Red / Conectividad</option><option value="Periféricos">Periféricos</option>
+            <option value="Seguridad">Seguridad</option><option value="Acceso / Credenciales">Acceso / Credenciales</option>
+            <option value="Correo electrónico">Correo electrónico</option><option value="Otro">Otro</option>
+          </select></div>
+        <div class="form-group full"><label>Descripción detallada</label>
+          <textarea class="input" id="i-desc" rows="3" placeholder="Describe el problema..."></textarea></div>
+        <div class="form-group full"><label>Activo relacionado</label>
+          <input class="input" id="i-activo" placeholder="Ej: LAP1000, impresora..."></div>
+        <div class="form-group full">
+          <label>Reportado por</label>
+          <input class="input" id="i-usuario" readonly style="opacity:.75;" value="Super Admin">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="App.closeModal('modal-nueva-incidencia')">Cancelar</button>
+        <button class="btn btn-primary" onclick="UI.guardarIncidencia()">📤 Enviar reporte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF ACTA ENTREGA MODAL -->
+  <div class="pdf-modal-overlay" id="pdf-entrega-modal">
+    <div class="pdf-modal">
+      <div class="pdf-modal-header">
+        <div><h3 style="font-size:14px;">📄 Acta de Entrega</h3><p style="font-size:11px;color:var(--text2);margin-top:2px;" id="pdf-entrega-subtitle"></p></div>
+        <div class="flex gap-2"><button class="btn btn-sm" onclick="document.getElementById('pdf-entrega-modal').classList.remove('open')">✕</button></div>
+      </div>
+      <div class="pdf-preview-content" id="pdf-entrega-content"></div>
+    </div>
+  </div>
+
+  <!-- Módulos JavaScript del Frontend -->
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AssetTI — Gestión de Activos Tecnológicos</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--sidebar-w:230px;--sidebar-w-collapsed:64px;--accent:#1a6cff;--accent2:#0d4db0;--bg:#0e1117;--bg2:#161b27;--bg3:#1e2535;--bg4:#242d42;--text:#e8eaf0;--text2:#8a92a8;--text3:#555f7a;--border:#2a3349;--success:#22c27a;--warning:#f0a500;--danger:#e84b4b;--info:#3b9eff;--radius:10px;--radius-sm:6px;--font:'Sora',sans-serif;--mono:'IBM Plex Mono',monospace;--transition:all 0.22s cubic-bezier(.4,0,.2,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden;font-size:14px}
+#sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width 0.25s cubic-bezier(.4,0,.2,1);flex-shrink:0;position:relative;z-index:10}
+#sidebar.collapsed{width:var(--sidebar-w-collapsed)}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px 16px 16px;border-bottom:1px solid var(--border);min-height:64px;overflow:hidden}
+.brand-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.brand-text{font-size:15px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;transition:var(--transition)}
+.brand-text span{color:var(--accent)}
+#sidebar.collapsed .brand-text{opacity:0;width:0}
+.sidebar-toggle{position:absolute;top:18px;right:-14px;width:28px;height:28px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text2);transition:var(--transition);z-index:20}
+.sidebar-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sidebar-nav{flex:1;padding:12px 8px;overflow-y:auto;overflow-x:hidden}
+.nav-section-label{font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--text3);padding:8px 10px 4px;white-space:nowrap;overflow:hidden;transition:var(--transition)}
+#sidebar.collapsed .nav-section-label{opacity:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);cursor:pointer;margin-bottom:2px;transition:var(--transition);white-space:nowrap;overflow:hidden;position:relative}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(26,108,255,.15);color:var(--accent)}
+.nav-item.active .nav-icon{color:var(--accent)}
+.nav-icon{font-size:18px;flex-shrink:0;width:22px;text-align:center;color:var(--text2);transition:var(--transition)}
+.nav-label{font-size:13px;font-weight:400;transition:var(--transition)}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px;flex-shrink:0}
+#sidebar.collapsed .nav-label,#sidebar.collapsed .nav-badge{opacity:0;width:0;overflow:hidden}
+#sidebar.collapsed .nav-item{justify-content:center}
+.nav-sub{padding-left:20px}
+.nav-sub .nav-icon{font-size:15px;color:var(--text3)}
+#sidebar.collapsed .nav-sub{padding-left:10px}
+.sidebar-footer{padding:10px 8px 16px;border-top:1px solid var(--border)}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;transition:var(--transition)}
+#topbar{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:500;flex:1}
+.topbar-clock{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--mono)}
+.clock-time{font-size:18px;font-weight:500;color:var(--accent);letter-spacing:1px}
+.clock-date{font-size:11px;color:var(--text2)}
+.topbar-avatar{width:36px;height:36px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer}
+#content{flex:1;overflow-y:auto;padding:24px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-sm{padding:14px 16px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.stat-value{font-size:26px;font-weight:600;font-family:var(--mono)}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:4px}
+.stat-blue{color:var(--accent)}.stat-green{color:var(--success)}.stat-warn{color:var(--warning)}.stat-red{color:var(--danger)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid rgba(42,51,73,.5);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:rgba(34,194,122,.15);color:var(--success)}
+.badge-warn{background:rgba(240,165,0,.15);color:var(--warning)}
+.badge-red{background:rgba(232,75,75,.15);color:var(--danger)}
+.badge-blue{background:rgba(26,108,255,.15);color:var(--info)}
+.badge-gray{background:var(--bg4);color:var(--text2)}
+.badge-purple{background:rgba(139,92,246,.15);color:#a78bfa}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:var(--font);font-size:13px;cursor:pointer;transition:var(--transition);white-space:nowrap}
+.btn:hover{background:var(--bg4);border-color:var(--text3)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn-success{background:rgba(34,194,122,.15);border-color:rgba(34,194,122,.4);color:var(--success)}
+.btn-success:hover{background:rgba(34,194,122,.25)}
+.btn-danger{background:rgba(232,75,75,.1);border-color:rgba(232,75,75,.3);color:var(--danger)}
+.btn-danger:hover{background:rgba(232,75,75,.2)}
+.btn-blue{background:rgba(59,158,255,.15);border-color:rgba(59,158,255,.4);color:var(--info)}
+.btn-blue:hover{background:rgba(59,158,255,.25)}
+.btn-warn{background:rgba(240,165,0,.1);border-color:rgba(240,165,0,.3);color:var(--warning)}
+.btn-warn:hover{background:rgba(240,165,0,.2)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-icon{padding:6px}
+.btn-group{display:flex;gap:6px}
+.input,.select{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font);font-size:13px;padding:8px 12px;outline:none;transition:var(--transition);width:100%}
+.input:focus,.select:focus{border-color:var(--accent)}
+.input::placeholder{color:var(--text3)}
+.select option{background:var(--bg3)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;color:var(--text2);font-weight:500}
+.form-group.full{grid-column:1/-1}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+.section-header h2{font-size:16px;font-weight:500}
+.search-bar{position:relative;flex:1;max-width:320px}
+.search-bar input{padding-left:32px}
+.search-bar::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px;width:90%;max-width:580px;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-header h3{font-size:15px;font-weight:500}
+.modal-close{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--text)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.pdf-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center}
+.pdf-modal-overlay.open{display:flex}
+.pdf-modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);width:95%;max-width:740px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column}
+.pdf-modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.pdf-preview-content{flex:1;overflow-y:auto;background:#fff;color:#111;padding:40px;font-family:'Times New Roman',serif}
+.pwd-field{position:relative}
+.pwd-field input{padding-right:40px}
+.pwd-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text2);font-size:14px}
+.home-grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+.alerts-section{display:flex;flex-direction:column;gap:10px}
+.maint-placeholder{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;color:var(--text3);font-size:13px}
+.assign-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.assign-icon{font-size:24px}
+.assign-info{flex:1}
+.assign-info strong{display:block;font-size:13px;margin-bottom:2px}
+.assign-info span{font-size:12px;color:var(--text2)}
+.role-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.role-superadmin{background:rgba(26,108,255,.2);color:#7baeff}
+.role-admin{background:rgba(240,165,0,.15);color:var(--warning)}
+.role-user{background:rgba(42,51,73,.8);color:var(--text2)}
+.report-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.report-type-btn{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3);cursor:pointer;text-align:center;transition:var(--transition);color:var(--text2);font-size:13px}
+.report-type-btn:hover,.report-type-btn.selected{border-color:var(--accent);background:rgba(26,108,255,.1);color:var(--accent)}
+.report-type-btn .type-icon{font-size:20px;display:block;margin-bottom:4px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+#login-page{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:40px;width:100%;max-width:380px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .big-icon{font-size:40px;display:block;margin-bottom:8px}
+.login-logo h1{font-size:20px;font-weight:600}
+.login-logo h1 span{color:var(--accent)}
+.login-logo p{font-size:12px;color:var(--text2);margin-top:4px}
+.login-form{display:flex;flex-direction:column;gap:14px}
+.login-form label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px}
+.flex{display:flex}.gap-2{gap:8px}.gap-3{gap:12px}
+.mt-4{margin-top:16px}.mb-4{margin-bottom:16px}
+.text-muted{color:var(--text2)}.text-sm{font-size:12px}
+.hidden{display:none!important}
+/* Wizard steps */
+.asign-step{display:flex;align-items:center;gap:6px;flex:1}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--bg4);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--text2);flex-shrink:0;transition:var(--transition)}
+.step-lbl{font-size:12px;color:var(--text2);white-space:nowrap;transition:var(--transition)}
+.asign-step.active .step-num{background:var(--accent);border-color:var(--accent);color:#fff}
+.asign-step.active .step-lbl{color:var(--text);font-weight:500}
+.asign-step.done .step-num{background:var(--success);border-color:var(--success);color:#fff}
+.step-line{flex:1;height:1px;background:var(--border);min-width:12px}
+.asign-step-panel{}
+.step-hint{font-size:13px;color:var(--text2);margin-bottom:4px}
+/* Selector cards */
+.sel-card{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3);cursor:pointer;text-align:center;transition:var(--transition);user-select:none}
+.sel-card:hover{border-color:var(--accent);background:rgba(26,108,255,.08)}
+.sel-card.selected{border-color:var(--accent);background:rgba(26,108,255,.15);color:var(--accent)}
+.sel-card .sc-icon{font-size:22px;display:block;margin-bottom:5px}
+.sel-card .sc-name{font-size:12px;font-weight:500;display:block}
+.sel-card .sc-sub{font-size:11px;color:var(--text2);display:block;margin-top:2px}
+.sel-card.selected .sc-sub{color:rgba(26,108,255,.7)}
+/* Combo */
+.combo-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.combo-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.combo-id{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--accent)}
+.combo-tag{font-size:11px;padding:2px 8px;border-radius:12px;background:rgba(139,92,246,.15);color:#a78bfa;font-weight:500}
+.comp-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg4);border-radius:var(--radius-sm);margin-bottom:6px;flex-wrap:wrap}
+.comp-row:last-child{margin-bottom:0}
+.comp-tipo{font-size:18px;flex-shrink:0}
+.comp-info{flex:1;min-width:120px}
+.comp-info strong{font-size:12px;display:block}
+.comp-info span{font-size:11px;color:var(--text2)}
+.comp-badge{flex-shrink:0}
+.comp-actions{flex-shrink:0}
+/* Sticker scan */
+.scan-result{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:12px}
+@media(max-width:900px){.home-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .form-group.full{grid-column:1}}
+</style>
+</head>
+<body>
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="big-icon">🖥️</span>
+      <h1>Asset<span>TI</span></h1>
+      <p>Sistema de Gestión de Activos Tecnológicos</p>
+    </div>
+    <div class="login-form">
+      <div class="form-group"><label>Usuario</label><input class="input" id="login-user" type="text" value="admin@pymcourier.pe"></div>
+      <div class="form-group"><label>Contraseña</label>
+        <div class="pwd-field"><input class="input" id="login-pass" type="password" value="1234"><button class="pwd-toggle" onclick="togglePwd('login-pass',this)">👁</button></div></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;" onclick="doLogin()">Iniciar Sesión</button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;">SuperAdmin: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="157471787c7b55656c78767a60677c70673b6570">[email&#160;protected]</a> / 1234</p>
+  </div>
+</div>
+
+<div id="app" class="hidden" style="display:flex;width:100%;height:100vh;">
+<aside id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🖥️</div>
+    <div class="brand-text">Asset<span>TI</span></div>
+  </div>
+  <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">◀</button>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <div class="nav-item active" onclick="navigate('home',this)"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></div>
+    <div class="nav-section-label">Gestión</div>
+    <div class="nav-item" onclick="navigate('activos',this)"><span class="nav-icon">💻</span><span class="nav-label">Activos</span></div>
+    <div class="nav-item nav-sub" onclick="navigate('asignaciones',this)"><span class="nav-icon">🔗</span><span class="nav-label">Asignaciones</span></div>
+    <div class="nav-item nav-sub" onclick="navigate('combos',this)"><span class="nav-icon">📦</span><span class="nav-label">Combos de equipo</span></div>
+    <div class="nav-item" onclick="navigate('correos',this)"><span class="nav-icon">📧</span><span class="nav-label">Correos</span></div>
+    <div class="nav-item" onclick="navigate('reportes',this)"><span class="nav-icon">📋</span><span class="nav-label">Reportes</span><span class="nav-badge" id="badge-reportes">3</span></div>
+    <div class="nav-section-label">Cuenta</div>
+    <div class="nav-item" onclick="navigate('perfil',this)"><span class="nav-icon">👤</span><span class="nav-label">Mi Perfil</span></div>
+    <div class="nav-item" onclick="navigate('usuarios',this)"><span class="nav-icon">👥</span><span class="nav-label">Usuarios</span></div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="nav-item" onclick="doLogout()" style="color:var(--danger);"><span class="nav-icon" style="color:var(--danger);">🚪</span><span class="nav-label">Cerrar Sesión</span></div>
+  </div>
+</aside>
+
+<div id="main">
+  <header id="topbar">
+    <span class="topbar-title" id="topbar-title">Inicio</span>
+    <div class="topbar-clock"><span class="clock-time" id="clock-time">--:--:--</span><span class="clock-date" id="clock-date">--</span></div>
+    <div class="topbar-avatar" title="SuperAdmin">SA</div>
+  </header>
+  <main id="content">
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="home-grid">
+    <div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Activos</div><div class="stat-value stat-blue" id="hs-total">0</div><div class="stat-sub">inventariados</div></div>
+        <div class="stat-card"><div class="stat-label">Asignados</div><div class="stat-value stat-green" id="hs-asig">0</div><div class="stat-sub">en uso</div></div>
+        <div class="stat-card"><div class="stat-label">Disponibles</div><div class="stat-value stat-warn" id="hs-disp">0</div><div class="stat-sub">libres</div></div>
+        <div class="stat-card"><div class="stat-label">Incidencias</div><div class="stat-value stat-red" id="hs-inc">0</div><div class="stat-sub">abiertas</div></div>
+      </div>
+      <div class="card">
+        <div class="section-header"><h2>Últimas asignaciones</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Activo</th><th>Asignado a</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="home-asig-tbody"></tbody></table></div>
+      </div>
+    </div>
+    <div class="alerts-section">
+      <div class="card card-sm">
+        <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">⚡ Alertas del sistema</h2>
+        <div class="maint-placeholder"><p>🔔</p><p style="font-weight:500;color:var(--text2);margin-bottom:4px;">Alertas de mantenimiento</p><p>Próximamente: notificaciones preventivas con 5 días laborables de anticipación</p></div>
+      </div>
+      <div class="card card-sm">
+        <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">📌 Accesos rápidos</h2>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn" style="width:100%;justify-content:flex-start;" onclick="navigate('activos',null);setTimeout(()=>openModal('modal-nuevo-activo'),100)">➕ Nuevo activo</button>
+          <button class="btn" style="width:100%;justify-content:flex-start;" onclick="navigate('combos',null)">📦 Gestionar combos</button>
+          <button class="btn" style="width:100%;justify-content:flex-start;" onclick="navigate('reportes',null)">📋 Crear reporte</button>
+        </div>
+      </div>
+      <div class="card card-sm">
+        <h2 style="font-size:14px;margin-bottom:10px;color:var(--text2);">👤 Sesión actual</h2>
+        <p style="font-size:13px;"><strong>Super Admin</strong></p>
+        <p class="text-sm text-muted"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c3a2a7aeaaad83b3baaea0acb6b1aaa6b1edb3a6">[email&#160;protected]</a></p>
+        <span class="role-pill role-superadmin" style="margin-top:8px;display:inline-block;">Super Administrador</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVOS -->
+<div id="page-activos" class="page">
+  <div class="section-header">
+    <h2>Activos TI</h2>
+    <div class="flex gap-2">
+      <div class="search-bar"><input class="input" type="text" id="search-activos" placeholder="Buscar activo..." oninput="filterActivos()"></div>
+      <button class="btn btn-primary" onclick="openModal('modal-nuevo-activo')">➕ Nuevo activo</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table><thead><tr><th>Código / Sticker</th><th>Tipo</th><th>Marca / Modelo</th><th>Serie</th><th>Combo</th><th>Estado</th><th>Asignado a</th><th>Acciones</th></tr></thead>
+      <tbody id="tbody-activos"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ASIGNACIONES -->
+<div id="page-asignaciones" class="page">
+  <div class="section-header">
+    <h2>Asignaciones de Activos</h2>
+    <div class="flex gap-2" style="align-items:center;">
+      <div class="search-bar"><input class="input" type="text" id="search-asign" placeholder="Buscar asignación..." oninput="filterAsignaciones()"></div>
+      <button class="btn btn-primary" onclick="openModal('modal-nueva-asignacion')">🔗 Nueva asignación</button>
+    </div>
+  </div>
+  <div class="stats-grid" style="margin-bottom:20px;">
+    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value stat-blue" id="asign-stat-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Activas</div><div class="stat-value stat-green" id="asign-stat-activas">0</div></div>
+    <div class="stat-card"><div class="stat-label">Devueltas</div><div class="stat-value stat-warn" id="asign-stat-devueltas">0</div></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table><thead><tr><th>N° Acta</th><th>Activo</th><th>Código</th><th>Asignado a</th><th>Área</th><th>F. Entrega</th><th>F. Devolución</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="tbody-asignaciones"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- COMBOS -->
+<div id="page-combos" class="page">
+  <div class="section-header">
+    <h2>Combos de Equipo</h2>
+    <div class="flex gap-2">
+      <div class="search-bar"><input class="input" type="text" id="search-combos" placeholder="Buscar combo o activo..." oninput="filterCombos()"></div>
+      <button class="btn" onclick="openModal('modal-scan-sticker')">🔍 Escanear sticker</button>
+      <button class="btn btn-primary" onclick="openModal('modal-nuevo-combo')">📦 Nuevo combo</button>
+    </div>
+  </div>
+  <div id="combos-container"></div>
+</div>
+
+<!-- CORREOS -->
+<div id="page-correos" class="page">
+  <div class="section-header">
+    <h2>Gestión de Correos</h2>
+    <div class="flex gap-2">
+      <div class="search-bar"><input class="input" type="text" id="search-correos" placeholder="Buscar correo..." oninput="filterCorreos()"></div>
+      <button class="btn btn-primary" onclick="openModal('modal-nuevo-correo')">➕ Nuevo correo</button>
+    </div>
+  </div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Correo</th><th>Tipo</th><th>Asignado a</th><th>Área</th><th>Contraseña</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-correos"></tbody></table></div></div>
+</div>
+
+<!-- REPORTES -->
+<div id="page-reportes" class="page">
+  <div class="section-header">
+    <h2>Reportes de Incidencias</h2>
+    <button class="btn btn-primary" onclick="openModal('modal-nueva-incidencia')">➕ Nueva incidencia</button>
+  </div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>N°</th><th>Usuario</th><th>Tipo</th><th>Descripción</th><th>Prioridad</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="tbody-reportes"></tbody></table></div></div>
+</div>
+
+<!-- PERFIL -->
+<div id="page-perfil" class="page">
+  <div style="max-width:700px;">
+    <div class="card mb-4">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;">SA</div>
+        <div><h2 style="font-size:16px;margin-bottom:2px;">Super Administrador</h2><p class="text-sm text-muted"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b7d6d3daded9f7c7cedad4d8c2c5ded2c599c7d2">[email&#160;protected]</a></p><span class="role-pill role-superadmin" style="margin-top:6px;display:inline-block;">Super Admin</span></div>
+      </div>
+      <hr class="divider">
+      <h3 style="font-size:13px;color:var(--text2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;">Mis Activos Asignados</h3>
+      <div id="perfil-activos"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:16px;">Generar Reporte Personal</h3>
+      <div class="report-type-grid">
+        <div class="report-type-btn" onclick="selectReportType(this,'inventario')"><span class="type-icon">📦</span>Inventario personal</div>
+        <div class="report-type-btn" onclick="selectReportType(this,'incidencias')"><span class="type-icon">⚠️</span>Mis incidencias</div>
+        <div class="report-type-btn" onclick="selectReportType(this,'acta')"><span class="type-icon">📄</span>Acta de entrega</div>
+        <div class="report-type-btn" onclick="selectReportType(this,'historial')"><span class="type-icon">🕐</span>Historial de uso</div>
+      </div>
+      <button class="btn btn-primary" onclick="generarReportePerfil()">📄 Generar reporte</button>
+    </div>
+  </div>
+</div>
+
+<!-- USUARIOS -->
+<div id="page-usuarios" class="page">
+  <div class="section-header">
+    <h2>Usuarios del sistema</h2>
+    <button class="btn btn-primary" onclick="openModal('modal-nuevo-usuario')">➕ Nuevo usuario</button>
+  </div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Correo sistema</th><th>Contraseña</th><th>Rol</th><th>Área</th><th>Activos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody-usuarios"></tbody></table></div></div>
+</div>
+
+  </main>
+</div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- NUEVO ACTIVO -->
+<div class="modal-overlay" id="modal-nuevo-activo">
+  <div class="modal">
+    <div class="modal-header"><h3>➕ Registrar nuevo activo</h3><button class="modal-close" onclick="closeModal('modal-nuevo-activo')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tipo de activo</label>
+        <select class="select" id="a-tipo" onchange="generarCodigoActivo()">
+          <option>Laptop</option><option>Desktop / CPU</option><option>Monitor</option><option>Teclado</option><option>Mouse</option><option>Impresora</option><option>Teléfono móvil</option><option>Switch</option><option>Router</option><option>UPS</option><option>Servidor</option><option>Cargador</option><option>Lector de códigos</option><option>Otro</option>
+        </select></div>
+      <div class="form-group"><label>Código / Sticker <span style="color:var(--accent);font-size:10px;">AUTO</span></label>
+        <input class="input" id="a-codigo" readonly style="opacity:.8;font-family:var(--mono);font-weight:500;color:var(--accent);">
+      </div>
+      <div class="form-group"><label>Marca</label><input class="input" id="a-marca" placeholder="Dell, HP, Lenovo..."></div>
+      <div class="form-group"><label>Modelo</label><input class="input" id="a-modelo" placeholder="XPS 15, EliteBook..."></div>
+      <div class="form-group"><label>N° de serie</label><input class="input" id="a-serie" placeholder="SN-XXXXXXXX"></div>
+      <div class="form-group"><label>Estado</label>
+        <select class="select" id="a-estado"><option>Disponible</option><option>Asignado</option><option>En mantenimiento</option><option>Dado de baja</option></select></div>
+      <div class="form-group full"><label>Observaciones</label><input class="input" id="a-obs" placeholder="Detalles adicionales..."></div>
+      <!-- Contraseña: solo para tipos con credencial -->
+      <div class="form-group full" id="a-pwd-group" style="display:none;">
+        <label>🔐 Contraseña del equipo <span style="font-size:10px;color:var(--text3);font-weight:400;">(no visible en tabla — solo aquí)</span></label>
+        <div class="pwd-field"><input class="input" id="a-pwd" type="password" placeholder="PIN, contraseña de Windows/iOS..."><button class="pwd-toggle" onclick="togglePwd('a-pwd',this)">👁</button></div>
+        </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-nuevo-activo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarActivo()">💾 Guardar activo</button>
+    </div>
+  </div>
+</div>
+
+<!-- NUEVO USUARIO -->
+<div class="modal-overlay" id="modal-nuevo-usuario">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modal-usuario-titulo">👤 Crear usuario</h3><button class="modal-close" onclick="closeModal('modal-nuevo-usuario')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre</label><input class="input" id="u-nombre" placeholder="Nombre" oninput="autoCorreoUsuario()"></div>
+      <div class="form-group"><label>Apellido</label><input class="input" id="u-apellido" placeholder="Apellido" oninput="autoCorreoUsuario()"></div>
+      <div class="form-group full"><label>Correo de sistema <span style="color:var(--accent);font-size:10px;">AUTO</span></label>
+        <input class="input" id="u-correo" readonly style="opacity:.8;font-family:var(--mono);color:var(--accent);" placeholder="Se genera automáticamente"></div>
+      <div class="form-group"><label>Rol</label>
+        <select class="select" id="u-rol"><option>Usuario</option><option>Administrador</option><option>Super Admin</option></select></div>
+      <div class="form-group"><label>Área</label>
+        <select class="select" id="u-area"><option value="">— Seleccionar área —</option></select></div>
+      <div class="form-group full"><label>Contraseña inicial</label>
+        <div class="pwd-field"><input class="input" id="u-pwd" type="password" placeholder="Contraseña"><button class="pwd-toggle" onclick="togglePwd('u-pwd',this)">👁</button></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-nuevo-usuario')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar-usuario" onclick="guardarUsuario()">💾 Crear usuario</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDITAR USUARIO -->
+<div class="modal-overlay" id="modal-editar-usuario">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><h3>✏️ Editar usuario</h3><button class="modal-close" onclick="closeModal('modal-editar-usuario')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre</label><input class="input" id="eu-nombre" placeholder="Nombre" oninput="autoCorreoEditar()"></div>
+      <div class="form-group"><label>Apellido</label><input class="input" id="eu-apellido" placeholder="Apellido" oninput="autoCorreoEditar()"></div>
+      <div class="form-group full"><label>Correo de sistema <span style="color:var(--accent);font-size:10px;">AUTO</span></label>
+        <input class="input" id="eu-correo" readonly style="opacity:.8;font-family:var(--mono);color:var(--accent);"></div>
+      <div class="form-group full"><label>Rol</label>
+        <select class="select" id="eu-rol"><option>Usuario</option><option>Administrador</option><option>Super Admin</option></select></div>
+      <div class="form-group full"><label>Contraseña de sistema</label>
+        <div class="pwd-field"><input class="input" id="eu-pwd" type="password" placeholder="Dejar vacío para no cambiar"><button class="pwd-toggle" onclick="togglePwd('eu-pwd',this)">👁</button></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-editar-usuario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEdicionUsuario()">💾 Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- NUEVA ASIGNACION (wizard) -->
+<div class="modal-overlay" id="modal-nueva-asignacion">
+  <div class="modal">
+    <div class="modal-header"><h3>🔗 Nueva asignación de activo</h3><button class="modal-close" onclick="closeModal('modal-nueva-asignacion')">✕</button></div>
+    <div style="display:flex;align-items:center;gap:0;margin-bottom:20px;">
+      <div class="asign-step active" id="step-ind-1"><span class="step-num">1</span><span class="step-lbl">Área</span></div>
+      <div class="step-line"></div>
+      <div class="asign-step" id="step-ind-2"><span class="step-num">2</span><span class="step-lbl">Usuario</span></div>
+      <div class="step-line"></div>
+      <div class="asign-step" id="step-ind-3"><span class="step-num">3</span><span class="step-lbl">Activo</span></div>
+      <div class="step-line"></div>
+      <div class="asign-step" id="step-ind-4"><span class="step-num">4</span><span class="step-lbl">Detalle</span></div>
+    </div>
+    <div id="asign-step-1" class="asign-step-panel">
+      <p class="step-hint">Selecciona el área:</p>
+      <div id="area-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px;"></div>
+      <div class="modal-actions"><button class="btn btn-primary" onclick="asignStep(2)" id="btn-step1-next" disabled>Siguiente →</button></div>
+    </div>
+    <div id="asign-step-2" class="asign-step-panel hidden">
+      <p class="step-hint">Colaboradores en <strong id="area-seleccionada-label">—</strong>:</p>
+      <div id="usuario-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px;"></div>
+      <div class="modal-actions"><button class="btn" onclick="asignStep(1)">← Volver</button><button class="btn btn-primary" onclick="asignStep(3)" id="btn-step2-next" disabled>Siguiente →</button></div>
+    </div>
+    <div id="asign-step-3" class="asign-step-panel hidden">
+      <p class="step-hint">Selecciona activo para <strong id="usuario-seleccionado-label">—</strong>:</p>
+      <input class="input" type="text" id="as-buscar-activo" placeholder="Buscar por tipo, marca, código..." oninput="filtrarActivosModal()" style="margin-bottom:10px;">
+      <div id="activo-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-height:240px;overflow-y:auto;"></div>
+      <div class="modal-actions"><button class="btn" onclick="asignStep(2)">← Volver</button><button class="btn btn-primary" onclick="asignStep(4)" id="btn-step3-next" disabled>Siguiente →</button></div>
+    </div>
+    <div id="asign-step-4" class="asign-step-panel hidden">
+      <div id="asign-resumen" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;font-size:13px;"></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Fecha de entrega</label><input class="input" id="as-fecha" type="date"></div>
+        <div class="form-group"><label>Estado</label><select class="select" id="as-estado"><option>Activa</option><option>Devuelta</option></select></div>
+        <div class="form-group full"><label>Observaciones / Accesorios</label><input class="input" id="as-obs" placeholder="Condición del equipo, cargador, funda..."></div>
+      </div>
+      <div class="modal-actions"><button class="btn" onclick="asignStep(3)">← Volver</button><button class="btn btn-primary" onclick="guardarAsignacion()">💾 Confirmar asignación</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- NUEVO COMBO -->
+<div class="modal-overlay" id="modal-nuevo-combo">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header"><h3>📦 Crear combo de equipo</h3><button class="modal-close" onclick="closeModal('modal-nuevo-combo')">✕</button></div>
+    <div class="form-grid" style="margin-bottom:16px;">
+      <div class="form-group"><label>Tipo de combo</label>
+        <select class="select" id="combo-tipo" onchange="renderComboComponentesForm()">
+          <option value="PC">PC Completo (Desktop)</option>
+          <option value="Laptop">Laptop con cargador</option>
+        </select></div>
+      <div class="form-group"><label>Asignado a</label>
+        <select class="select" id="combo-usuario"><option value="">— Sin asignar —</option></select></div>
+      <div class="form-group full"><label>Observaciones del combo</label>
+        <input class="input" id="combo-obs" placeholder="Detalles generales del combo..."></div>
+    </div>
+    <h4 style="font-size:13px;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;">Componentes</h4>
+    <div id="combo-componentes-form"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-nuevo-combo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCombo()">💾 Crear combo</button>
+    </div>
+  </div>
+</div>
+
+<!-- REEMPLAZAR COMPONENTE -->
+<div class="modal-overlay" id="modal-reemplazar-comp">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><h3>🔄 Reemplazar componente</h3><button class="modal-close" onclick="closeModal('modal-reemplazar-comp')">✕</button></div>
+    <div id="reemplazar-info" style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:13px;"></div>
+    <div class="form-group" style="margin-bottom:14px;"><label>Activo de reemplazo disponible</label>
+      <select class="select" id="reemplazar-select"><option value="">— Seleccionar —</option></select></div>
+    <div class="form-group" style="margin-bottom:4px;"><label>Motivo del reemplazo</label>
+      <input class="input" id="reemplazar-motivo" placeholder="Ej: falla de hardware, actualización..."></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-reemplazar-comp')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarReemplazo()">✅ Confirmar reemplazo</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORIAL ACTIVO -->
+<div class="modal-overlay" id="modal-historial">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header"><h3 id="historial-titulo">🕐 Historial del activo</h3><button class="modal-close" onclick="closeModal('modal-historial')">✕</button></div>
+    <div id="historial-activo-info" style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:13px;"></div>
+    <div class="table-wrap"><table><thead><tr><th>Evento</th><th>Combo</th><th>Usuario / Detalle</th><th>Fecha inicio</th><th>Fecha fin</th><th>Estado</th></tr></thead><tbody id="historial-tbody"></tbody></table></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-historial')">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- SCAN STICKER -->
+<div class="modal-overlay" id="modal-scan-sticker">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header"><h3>🔍 Buscar por sticker / código</h3><button class="modal-close" onclick="closeModal('modal-scan-sticker')">✕</button></div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Ingresa o escanea el código del sticker del activo:</p>
+    <div style="display:flex;gap:8px;">
+      <input class="input" id="scan-input" placeholder="Ej: LAP1000" onkeydown="if(event.key==='Enter')buscarSticker()">
+      <button class="btn btn-primary" onclick="buscarSticker()">🔍 Buscar</button>
+    </div>
+    <div id="scan-resultado" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- NUEVA INCIDENCIA -->
+<div class="modal-overlay" id="modal-nueva-incidencia">
+  <div class="modal">
+    <div class="modal-header"><h3>⚠️ Registrar incidencia</h3><button class="modal-close" onclick="closeModal('modal-nueva-incidencia')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tipo de incidencia</label>
+        <select class="select" id="i-tipo" onchange="autoprioridadIncidencia()">
+          <option value="Hardware">Hardware</option><option value="Software">Software</option>
+          <option value="Red / Conectividad">Red / Conectividad</option><option value="Periféricos">Periféricos</option>
+          <option value="Seguridad">Seguridad</option><option value="Acceso / Credenciales">Acceso / Credenciales</option>
+          <option value="Correo electrónico">Correo electrónico</option><option value="Otro">Otro</option>
+        </select></div>
+      <div class="form-group"><label>Prioridad <span style="color:var(--accent);font-size:10px;">AUTO</span></label>
+        <input class="input" id="i-prioridad-display" readonly style="opacity:.8;font-weight:500;">
+        <input type="hidden" id="i-prioridad" value="Media"></div>
+      <div class="form-group full"><label>Descripción detallada</label>
+        <textarea class="input" id="i-desc" rows="3" placeholder="Describe el problema..."></textarea></div>
+      <div class="form-group full">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <label id="i-campo-label">Activo relacionado</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text2);">
+            <input type="checkbox" id="i-tercero-check" onchange="toggleTerceroIncidencia()" style="accent-color:var(--accent);width:14px;height:14px;">Reportar por otro usuario
+          </label>
+        </div>
+        <div id="i-campo-activo"><input class="input" id="i-activo" placeholder="Ej: LAP1000, impresora..."></div>
+        <div id="i-campo-tercero" class="hidden">
+          <select class="select" id="i-usuario-select"><option value="">— Seleccionar usuario afectado —</option></select>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Reportado por <span id="i-reportado-hint" style="font-size:10px;color:var(--text2);">(usuario en sesión)</span></label>
+        <input class="input" id="i-usuario" readonly style="opacity:.75;" placeholder="Usuario que reporta">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-nueva-incidencia')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarIncidencia()">📤 Enviar reporte</button>
+    </div>
+  </div>
+</div>
+
+<!-- NUEVO CORREO -->
+<div class="modal-overlay" id="modal-nuevo-correo">
+  <div class="modal">
+    <div class="modal-header"><h3>📧 Registrar correo corporativo</h3><button class="modal-close" onclick="closeModal('modal-nuevo-correo')">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Dirección de correo</label><input class="input" id="c-correo" placeholder="usuario@empresa.com"></div>
+      <div class="form-group"><label>Tipo</label><select class="select" id="c-tipo"><option>Outlook</option><option>Gmail</option><option>Otro</option></select></div>
+      <div class="form-group"><label>Asignado a</label><input class="input" id="c-asignado" placeholder="Nombre del colaborador"></div>
+      <div class="form-group"><label>Área</label><input class="input" id="c-area" placeholder="Área o departamento"></div>
+      <div class="form-group full"><label>Contraseña</label>
+        <div class="pwd-field"><input class="input" id="c-pwd" type="password" placeholder="Contraseña"><button class="pwd-toggle" onclick="togglePwd('c-pwd',this)">👁</button></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-nuevo-correo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCorreo()">💾 Guardar correo</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF ACTA ENTREGA -->
+<div class="pdf-modal-overlay" id="pdf-entrega-modal">
+  <div class="pdf-modal">
+    <div class="pdf-modal-header"><div><h3 style="font-size:14px;">📄 Acta de Entrega</h3><p style="font-size:11px;color:var(--text2);margin-top:2px;" id="pdf-entrega-subtitle"></p></div>
+      <div class="flex gap-2"><button class="btn btn-success btn-sm" onclick="downloadActaEntrega()">⬇️ Descargar</button><button class="btn btn-sm" onclick="document.getElementById('pdf-entrega-modal').classList.remove('open')">✕</button></div></div>
+    <div class="pdf-preview-content" id="pdf-entrega-content"></div>
+  </div>
+</div>
+<!-- PDF ACTA DEVOLUCIÓN -->
+<div class="pdf-modal-overlay" id="pdf-devolucion-modal">
+  <div class="pdf-modal">
+    <div class="pdf-modal-header"><div><h3 style="font-size:14px;">↩️ Acta de Devolución</h3><p style="font-size:11px;color:var(--text2);margin-top:2px;" id="pdf-devolucion-subtitle"></p></div>
+      <div class="flex gap-2"><button class="btn btn-success btn-sm" onclick="downloadActaDevolucion()">⬇️ Descargar</button><button class="btn btn-sm" onclick="document.getElementById('pdf-devolucion-modal').classList.remove('open')">✕</button></div></div>
+    <div class="pdf-preview-content" id="pdf-devolucion-content"></div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ============================================================
+//  DATA
+// ============================================================
+const AREAS_LISTA = ['Sistemas','Contabilidad','Gerencia','Ventas','RRHH','Marketing','Logística','Soporte'];
+const areaIcons = {Sistemas:'🖥️',Contabilidad:'📊',Gerencia:'👔',Ventas:'📈',RRHH:'👥',Marketing:'📣','Logística':'📦',Soporte:'🔧'};
+function areaIcon(a){ return areaIcons[a]||'🏢'; }
+
+let activos = [
+  {id:1,codigo:'LAP1000',tipo:'Laptop',marca:'Dell',modelo:'XPS 15 9510',serie:'DXPS15-A001',estado:'Asignado',asignado:'María García',area:'Sistemas',obs:'Con funda',comboId:'COMBO-PC001',pwd:'MG@Dell2025'},
+  {id:2,codigo:'MON1001',tipo:'Monitor',marca:'LG',modelo:'27UK850-W',serie:'LGM-27-001',estado:'Disponible',asignado:'',area:'',obs:'',comboId:null,pwd:''},
+  {id:3,codigo:'IMP1002',tipo:'Impresora',marca:'HP',modelo:'LaserJet M404',serie:'HPLJ-M404',estado:'Asignado',asignado:'Carlos Ruiz',area:'Contabilidad',obs:'',comboId:null,pwd:''},
+  {id:4,codigo:'TEL1003',tipo:'Teléfono móvil',marca:'Apple',modelo:'iPhone 14 Pro',serie:'APL-14P',estado:'Asignado',asignado:'Ana Torres',area:'Gerencia',obs:'',comboId:null,pwd:'1234'},
+  {id:5,codigo:'DES1004',tipo:'Desktop / CPU',marca:'HP',modelo:'ProDesk 400 G7',serie:'HPPD-400',estado:'En mantenimiento',asignado:'',area:'',obs:'Revisión RAM',comboId:'COMBO-PC002',pwd:''},
+  {id:6,codigo:'LAP1005',tipo:'Laptop',marca:'HP',modelo:'EliteBook 840 G9',serie:'HPE-840',estado:'Disponible',asignado:'',area:'',obs:'',comboId:null,pwd:''},
+  {id:7,codigo:'MON1006',tipo:'Monitor',marca:'Samsung',modelo:'27" Odyssey G3',serie:'SAM-G3',estado:'Disponible',asignado:'',area:'',obs:'',comboId:null,pwd:''},
+  {id:8,codigo:'TEC1007',tipo:'Teclado',marca:'Logitech',modelo:'K120',serie:'LOG-K120-01',estado:'Asignado',asignado:'María García',area:'Sistemas',obs:'',comboId:'COMBO-PC001',pwd:''},
+  {id:9,codigo:'MOU1008',tipo:'Mouse',marca:'Logitech',modelo:'M185',serie:'LOG-M185-01',estado:'Asignado',asignado:'María García',area:'Sistemas',obs:'',comboId:'COMBO-PC001',pwd:''},
+  {id:10,codigo:'CAR1009',tipo:'Cargador',marca:'Dell',modelo:'65W USB-C',serie:'DELL-CHG-01',estado:'Asignado',asignado:'María García',area:'Sistemas',obs:'',comboId:'COMBO-PC001',pwd:''},
+  {id:11,codigo:'DES1010',tipo:'Desktop / CPU',marca:'Lenovo',modelo:'ThinkCentre M70',serie:'LEN-M70-01',estado:'Asignado',asignado:'Carlos Ruiz',area:'Contabilidad',obs:'',comboId:'COMBO-PC002',pwd:'CR@Len2025'},
+  {id:12,codigo:'TEC1011',tipo:'Teclado',marca:'HP',modelo:'KU-0316',serie:'HP-KBD-002',estado:'En mantenimiento',asignado:'',area:'',obs:'Teclas pegadas',comboId:'COMBO-PC002',pwd:''},
+  {id:13,codigo:'MOU1012',tipo:'Mouse',marca:'HP',modelo:'X500',serie:'HP-MS-002',estado:'Asignado',asignado:'Carlos Ruiz',area:'Contabilidad',obs:'',comboId:'COMBO-PC002',pwd:''},
+  {id:14,codigo:'MON1013',tipo:'Monitor',marca:'Dell',modelo:'24" P2422H',serie:'DELL-MON-01',estado:'Disponible',asignado:'',area:'',obs:'',comboId:null,pwd:''},
+  {id:15,codigo:'TEC1014',tipo:'Teclado',marca:'Lenovo',modelo:'USB SK-8825',serie:'LEN-KB-015',estado:'Disponible',asignado:'',area:'',obs:'',comboId:null,pwd:''},
+];
+
+let combos = [
+  {id:'COMBO-PC001',tipo:'PC',usuario:'María García',area:'Sistemas',obs:'Equipo principal Sistemas',fecha:'2025-01-10',
+   componentes:[
+     {tipo:'Laptop',activoId:1,requerido:true},
+     {tipo:'Teclado',activoId:8,requerido:true},
+     {tipo:'Mouse',activoId:9,requerido:true},
+     {tipo:'Monitor',activoId:null,requerido:false},
+     {tipo:'Cargador',activoId:10,requerido:true},
+   ]},
+  {id:'COMBO-PC002',tipo:'PC',usuario:'Carlos Ruiz',area:'Contabilidad',obs:'Estación Contabilidad',fecha:'2025-02-15',
+   componentes:[
+     {tipo:'Desktop / CPU',activoId:11,requerido:true},
+     {tipo:'Monitor',activoId:null,requerido:true},
+     {tipo:'Teclado',activoId:12,requerido:true},
+     {tipo:'Mouse',activoId:13,requerido:true},
+   ]},
+];
+
+let historialActivos = [
+  {id:1,activoId:1,evento:'Asignación',comboId:'COMBO-PC001',detalle:'Asignado a María García',fechaInicio:'2025-01-10',fechaFin:null,estado:'Activo'},
+  {id:2,activoId:5,evento:'Mantenimiento',comboId:'COMBO-PC002',detalle:'Revisión RAM — DES1004',fechaInicio:'2025-06-01',fechaFin:null,estado:'En mantenimiento'},
+  {id:3,activoId:12,evento:'Mantenimiento',comboId:'COMBO-PC002',detalle:'Teclas pegadas',fechaInicio:'2025-06-10',fechaFin:null,estado:'En mantenimiento'},
+];
+
+let correos = [
+  {id:1,correo:'mgarcia@pymcourier.pe',tipo:'Outlook',asignado:'María García',area:'Sistemas',pwd:'Sist3mas2025!',estado:'Activo'},
+  {id:2,correo:'cruiz@pymcourier.pe',tipo:'Outlook',asignado:'Carlos Ruiz',area:'Contabilidad',pwd:'C0nta@2025',estado:'Activo'},
+  {id:3,correo:'atorres@pymcourier.pe',tipo:'Gmail',asignado:'Ana Torres',area:'Gerencia',pwd:'Ger3ncia#25',estado:'Activo'},
+];
+
+let reportes = [
+  {id:1,usuario:'Carlos Ruiz',tipo:'Hardware',desc:'Teclado no responde correctamente',prioridad:'Alta',estado:'Abierto',fecha:'2025-06-15',activo:'TEC1011'},
+  {id:2,usuario:'María García',tipo:'Software',desc:'Error al iniciar sesión en sistema ERP',prioridad:'Media',estado:'En proceso',fecha:'2025-06-14',activo:''},
+  {id:3,usuario:'Ana Torres',tipo:'Red / Conectividad',desc:'Sin conexión a internet esporádicamente',prioridad:'Alta',estado:'Abierto',fecha:'2025-06-13',activo:''},
+];
+
+let usuarios = [
+  {id:1,nombre:'Super',apellido:'Admin',correo:'admin@pymcourier.pe',pwd:'Admin@2025!',rol:'Super Admin',area:'Sistemas',estado:'Activo'},
+  {id:2,nombre:'María',apellido:'García',correo:'mgarcia@pymcourier.pe',pwd:'Maria#Sis25',rol:'Administrador',area:'Sistemas',estado:'Activo'},
+  {id:3,nombre:'Carlos',apellido:'Ruiz',correo:'cruiz@pymcourier.pe',pwd:'Cruiz@Cont1',rol:'Usuario',area:'Contabilidad',estado:'Activo'},
+  {id:4,nombre:'Ana',apellido:'Torres',correo:'atorres@pymcourier.pe',pwd:'Ana$Ger2025',rol:'Usuario',area:'Gerencia',estado:'Activo'},
+  {id:5,nombre:'Pedro',apellido:'Sánchez',correo:'psanchez@pymcourier.pe',pwd:'P3dro#Vtas',rol:'Usuario',area:'Ventas',estado:'Activo'},
+  {id:6,nombre:'Lucía',apellido:'Flores',correo:'lflores@pymcourier.pe',pwd:'Lucia@2025',rol:'Usuario',area:'Contabilidad',estado:'Activo'},
+  {id:7,nombre:'Jorge',apellido:'Mendez',correo:'jmendez@pymcourier.pe',pwd:'J0rge#Sys1',rol:'Usuario',area:'Sistemas',estado:'Activo'},
+  {id:8,nombre:'Rosa',apellido:'Vega',correo:'rvega@pymcourier.pe',pwd:'Rosa$RRHH5',rol:'Usuario',area:'RRHH',estado:'Activo'},
+];
+
+let asignaciones = [
+  {id:1,num:'ASIGN-0001-2025',activoId:1,usuario:'María García',area:'Sistemas',fechaEntrega:'2025-01-10',fechaDevolucion:'',estado:'Activa',obs:'Incluye cargador y funda'},
+  {id:2,num:'ASIGN-0002-2025',activoId:3,usuario:'Carlos Ruiz',area:'Contabilidad',fechaEntrega:'2025-02-15',fechaDevolucion:'',estado:'Activa',obs:''},
+  {id:3,num:'ASIGN-0003-2025',activoId:4,usuario:'Ana Torres',area:'Gerencia',fechaEntrega:'2025-03-01',fechaDevolucion:'',estado:'Activa',obs:'Incluye funda'},
+];
+
+// ============================================================
+//  CÓDIGOS AUTO — CONSECUTIVO GLOBAL
+// ============================================================
+const tipoPrefijos = {
+  'Laptop':'LAP','Desktop / CPU':'DES','Monitor':'MON','Teclado':'TEC','Mouse':'MOU',
+  'Impresora':'IMP','Teléfono móvil':'TEL','Switch':'SWI','Router':'ROU','UPS':'UPS',
+  'Servidor':'SER','Cargador':'CAR','Lector de códigos':'LEC','Otro':'OTR'
+};
+function siguienteNumGlobal(){
+  const nums = activos.map(a=>{
+    const p = tipoPrefijos[a.tipo]||a.tipo.slice(0,3).toUpperCase();
+    return parseInt(a.codigo.replace(p,''))||0;
+  }).filter(n=>n>0);
+  return nums.length ? Math.max(...nums)+1 : 1000;
+}
+const tiposConPwd = ['Laptop','Desktop / CPU','Teléfono móvil'];
+function generarCodigoActivo(){
+  const tipo = document.getElementById('a-tipo').value;
+  const pref = tipoPrefijos[tipo]||tipo.slice(0,3).toUpperCase();
+  document.getElementById('a-codigo').value = pref+siguienteNumGlobal();
+  // Mostrar/ocultar campo contraseña
+  document.getElementById('a-pwd-group').style.display = tiposConPwd.includes(tipo) ? '' : 'none';
+}
+
+// ============================================================
+//  LOGIN / LOGOUT / CLOCK / SIDEBAR / NAVIGATE
+// ============================================================
+let collapsed=false, selectedReportType='', currentActivo=null;
+function doLogin(){
+  const u=document.getElementById('login-user').value;
+  const p=document.getElementById('login-pass').value;
+  if(u==='admin@pymcourier.pe'&&p==='1234'){
+    document.getElementById('login-page').style.display='none';
+    document.getElementById('app').classList.remove('hidden');
+    renderAll(); startClock();
+  } else alert('Credenciales incorrectas.');
+}
+function doLogout(){ if(confirm('¿Deseas cerrar sesión?')){document.getElementById('login-page').style.display='flex';document.getElementById('app').classList.add('hidden');} }
+function startClock(){
+  function tick(){
+    const n=new Date();
+    document.getElementById('clock-time').textContent=n.toLocaleTimeString('es-PE',{hour12:false});
+    document.getElementById('clock-date').textContent=n.toLocaleDateString('es-PE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  } tick(); setInterval(tick,1000);
+}
+function toggleSidebar(){
+  collapsed=!collapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed',collapsed);
+  document.getElementById('sidebar-toggle').textContent=collapsed?'▶':'◀';
+}
+const pageNames={home:'Inicio',activos:'Activos TI',asignaciones:'Asignaciones',combos:'Combos de Equipo',correos:'Gestión de Correos',reportes:'Reportes de Incidencias',perfil:'Mi Perfil',usuarios:'Usuarios del Sistema'};
+function navigate(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent=pageNames[page]||page;
+  if(page==='activos') renderActivos();
+  if(page==='asignaciones') renderAsignaciones();
+  if(page==='combos') renderCombos();
+  if(page==='correos') renderCorreos();
+  if(page==='reportes') renderReportes();
+  if(page==='usuarios') renderUsuarios();
+  if(page==='perfil') renderPerfil();
+  if(page==='home') renderHome();
+}
+
+// ============================================================
+//  HOME
+// ============================================================
+function renderHome(){
+  document.getElementById('hs-total').textContent=activos.length;
+  document.getElementById('hs-asig').textContent=activos.filter(a=>a.estado==='Asignado').length;
+  document.getElementById('hs-disp').textContent=activos.filter(a=>a.estado==='Disponible').length;
+  document.getElementById('hs-inc').textContent=reportes.filter(r=>r.estado==='Abierto').length;
+  const ult=asignaciones.slice(-5).reverse();
+  document.getElementById('home-asig-tbody').innerHTML=ult.map(a=>{
+    const ac=activos.find(x=>x.id===a.activoId);
+    return `<tr><td>${ac?tipoIcon(ac.tipo)+' '+ac.marca+' '+ac.modelo:'—'}</td><td>${a.usuario}</td><td style="font-size:12px">${a.fechaEntrega}</td><td>${a.estado==='Activa'?'<span class="badge badge-green">Activa</span>':'<span class="badge badge-gray">Devuelta</span>'}</td></tr>`;
+  }).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:16px;">Sin asignaciones</td></tr>';
+}
+
+// ============================================================
+//  ACTIVOS
+// ============================================================
+function tipoIcon(t){const m={'Laptop':'💻','Desktop / CPU':'🖥️','Monitor':'🖥','Teclado':'⌨️','Mouse':'🖱️','Impresora':'🖨️','Teléfono móvil':'📱','Switch':'🔌','Router':'📡','UPS':'🔋','Servidor':'🗄️','Cargador':'🔌','Lector de códigos':'📷','Otro':'📦'};return m[t]||'📦';}
+function badgeEstado(e){
+  if(e==='Asignado') return '<span class="badge badge-green">Asignado</span>';
+  if(e==='Disponible') return '<span class="badge badge-blue">Disponible</span>';
+  if(e==='En mantenimiento') return '<span class="badge badge-warn">Mantenimiento</span>';
+  if(e==='Dado de baja') return '<span class="badge badge-red">Baja</span>';
+  return '<span class="badge badge-gray">'+e+'</span>';
+}
+function renderActivos(data){
+  const list=data||activos;
+  const rows=list.map(a=>{
+    const comboLabel=a.comboId?`<span class="badge badge-purple">${a.comboId}</span>`:'<span style="color:var(--text3)">—</span>';
+    const needsReplace=(a.estado==='En mantenimiento'||a.estado==='Dado de baja')&&a.comboId;
+    return `<tr>
+      <td><span style="font-family:var(--mono);font-size:12px;color:var(--accent)">${a.codigo}</span></td>
+      <td>${tipoIcon(a.tipo)} ${a.tipo}</td>
+      <td>${a.marca} ${a.modelo}</td>
+      <td style="font-family:var(--mono);font-size:11px">${a.serie}</td>
+      <td>${comboLabel}</td>
+      <td>${badgeEstado(a.estado)}${needsReplace?` <button class="btn btn-warn btn-sm" style="margin-left:4px;" onclick="abrirReemplazo(${a.id})">🔄</button>`:''}</td>
+      <td>${a.asignado||'<span class="text-muted">—</span>'}</td>
+      <td><div class="btn-group">
+        <button class="btn btn-sm btn-blue" onclick="verHistorial(${a.id})">🕐 Historial</button>
+        <button class="btn btn-sm" onclick="editActivo(${a.id})">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="eliminarActivo(${a.id})">🗑️</button>
+      </div></td></tr>`;
+  }).join('');
+  document.getElementById('tbody-activos').innerHTML=rows||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px;">Sin activos</td></tr>';
+}
+function filterActivos(){
+  const q=document.getElementById('search-activos').value.toLowerCase();
+  renderActivos(activos.filter(a=>`${a.codigo}${a.tipo}${a.marca}${a.modelo}${a.serie}${a.asignado}`.toLowerCase().includes(q)));
+}
+function guardarActivo(){
+  const tipo=document.getElementById('a-tipo').value;
+  if(!document.getElementById('a-codigo').value) generarCodigoActivo();
+  const codigo=document.getElementById('a-codigo').value;
+  const campos={
+    tipo,
+    marca:document.getElementById('a-marca').value||'Sin marca',
+    modelo:document.getElementById('a-modelo').value||'Sin modelo',
+    serie:document.getElementById('a-serie').value||'N/A',
+    estado:document.getElementById('a-estado').value,
+    obs:document.getElementById('a-obs').value,
+    pwd: tiposConPwd.includes(tipo) ? (document.getElementById('a-pwd').value||'') : '',
+  };
+  if(currentActivo){
+    // EDICIÓN
+    const idx=activos.findIndex(x=>x.id===currentActivo);
+    if(idx>-1){
+      // Conservar pwd anterior si se deja vacío en edición
+      if(tiposConPwd.includes(tipo) && !campos.pwd) campos.pwd=activos[idx].pwd||'';
+      activos[idx]={...activos[idx],...campos};
+    }
+    currentActivo=null;
+  } else {
+    // NUEVO
+    activos.push({id:activos.length+1,codigo,...campos,asignado:'',area:'',comboId:null});
+  }
+  closeModal('modal-nuevo-activo');
+  renderActivos(); renderHome();
+  // Resetear formulario
+  ['a-marca','a-modelo','a-serie','a-obs','a-pwd'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('a-codigo').value='';
+  document.getElementById('a-tipo').value='Laptop';
+  generarCodigoActivo(); // regenera código y muestra el grupo pwd para Laptop
+}
+function eliminarActivo(id){if(confirm('¿Eliminar este activo?')){activos=activos.filter(a=>a.id!==id);renderActivos();}}
+function editActivo(id){
+  const a=activos.find(x=>x.id===id);if(!a)return;
+  document.getElementById('a-tipo').value=a.tipo;
+  document.getElementById('a-codigo').value=a.codigo;
+  document.getElementById('a-marca').value=a.marca;
+  document.getElementById('a-modelo').value=a.modelo;
+  document.getElementById('a-serie').value=a.serie;
+  document.getElementById('a-estado').value=a.estado;
+  document.getElementById('a-obs').value=a.obs||'';
+  // Contraseña: mostrar si aplica
+  const pwdGroup=document.getElementById('a-pwd-group');
+  if(tiposConPwd.includes(a.tipo)){
+    pwdGroup.style.display='';
+    document.getElementById('a-pwd').value=a.pwd||'';
+  } else {
+    pwdGroup.style.display='none';
+    document.getElementById('a-pwd').value='';
+  }
+  currentActivo=id;
+  openModal('modal-nuevo-activo');
+}
+
+// ============================================================
+//  HISTORIAL POR ACTIVO
+// ============================================================
+function verHistorial(activoId){
+  const a=activos.find(x=>x.id===activoId);if(!a)return;
+  document.getElementById('historial-titulo').textContent=`🕐 Historial — ${a.tipo} ${a.marca} ${a.modelo}`;
+  document.getElementById('historial-activo-info').innerHTML=`
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+      <div><span style="color:var(--text2);font-size:11px">Código/Sticker</span><br><strong style="font-family:var(--mono)">${a.codigo}</strong></div>
+      <div><span style="color:var(--text2);font-size:11px">Serie</span><br><strong style="font-family:var(--mono)">${a.serie}</strong></div>
+      <div><span style="color:var(--text2);font-size:11px">Estado actual</span><br>${badgeEstado(a.estado)}</div>
+      <div><span style="color:var(--text2);font-size:11px">Combo actual</span><br><strong>${a.comboId||'—'}</strong></div>
+      <div><span style="color:var(--text2);font-size:11px">Asignado a</span><br><strong>${a.asignado||'Disponible'}</strong></div>
+    </div>`;
+  const hist=historialActivos.filter(h=>h.activoId===activoId);
+  document.getElementById('historial-tbody').innerHTML=hist.length?hist.map(h=>`
+    <tr>
+      <td><span class="badge ${h.evento==='Asignación'?'badge-green':h.evento==='Mantenimiento'?'badge-warn':'badge-red'}">${h.evento}</span></td>
+      <td><span style="font-family:var(--mono);font-size:11px">${h.comboId||'—'}</span></td>
+      <td>${h.detalle}</td>
+      <td style="font-size:12px">${h.fechaInicio}</td>
+      <td style="font-size:12px">${h.fechaFin||'<span style="color:var(--text3)">En curso</span>'}</td>
+      <td>${badgeEstado(h.estado)}</td>
+    </tr>`).join('')
+    :'<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:16px;">Sin historial registrado</td></tr>';
+  openModal('modal-historial');
+}
+
+// ============================================================
+//  COMBOS
+// ============================================================
+const comboComponentesTipo={
+  'PC':['Desktop / CPU','Monitor','Teclado','Mouse','Lector de códigos'],
+  'Laptop':['Laptop','Cargador','Mouse']
+};
+const compRequerido={'PC':{0:true,1:true,2:true,3:true,4:false},'Laptop':{0:true,1:true,2:false}};
+
+function renderCombos(filtro){
+  const lista=filtro||combos;
+  if(!lista.length){
+    document.getElementById('combos-container').innerHTML='<div style="text-align:center;padding:40px;color:var(--text3);">📦 Sin combos registrados. Crea el primero.</div>';
+    return;
+  }
+  document.getElementById('combos-container').innerHTML=lista.map(c=>renderComboCard(c)).join('');
+}
+function renderComboCard(c){
+  const tiposEsperados=comboComponentesTipo[c.tipo]||[];
+  const compRows=tiposEsperados.map((tipoComp,idx)=>{
+    const comp=c.componentes.find(x=>x.tipo===tipoComp);
+    const activo=comp&&comp.activoId?activos.find(a=>a.id===comp.activoId):null;
+    const esReq=(compRequerido[c.tipo]||{})[idx]!==false;
+    let estadoBadge='<span class="badge badge-gray">Sin asignar</span>';
+    let acciones='';
+    if(activo){
+      estadoBadge=badgeEstado(activo.estado);
+      if(activo.estado==='En mantenimiento'||activo.estado==='Dado de baja'){
+        acciones=`<button class="btn btn-warn btn-sm comp-actions" onclick="abrirReemplazoCombo('${c.id}','${tipoComp}')">🔄 Reemplazar</button>`;
+      }
+    }
+    return `<div class="comp-row">
+      <span class="comp-tipo">${tipoIcon(tipoComp)}</span>
+      <div class="comp-info">
+        <strong>${tipoComp}${esReq?' <span style="color:var(--danger);font-size:10px;">*</span>':''}</strong>
+        <span>${activo?activo.marca+' '+activo.modelo+' — '+activo.codigo:'No asignado'}</span>
+      </div>
+      <span class="comp-badge">${estadoBadge}</span>
+      ${acciones}
+    </div>`;
+  }).join('');
+  const u=usuarios.find(x=>x.nombre===c.usuario);
+  return `<div class="combo-card">
+    <div class="combo-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="combo-id">${c.id}</span>
+        <span class="combo-tag">${c.tipo==='PC'?'🖥️ PC Completo':'💻 Laptop'}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text2);">${c.usuario||'Sin asignar'} — ${c.area}</span>
+        <button class="btn btn-sm" onclick="editarCombo('${c.id}')">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="eliminarCombo('${c.id}')">🗑️</button>
+      </div>
+    </div>
+    ${compRows}
+  </div>`;
+}
+function filterCombos(){
+  const q=document.getElementById('search-combos').value.toLowerCase();
+  if(!q){renderCombos();return;}
+  const r=combos.filter(c=>{
+    const codigos=c.componentes.filter(x=>x.activoId).map(x=>{const a=activos.find(v=>v.id===x.activoId);return a?a.codigo:'';}).join('');
+    return `${c.id}${c.usuario}${c.area}${codigos}`.toLowerCase().includes(q);
+  });
+  renderCombos(r);
+}
+
+// Form combos
+function renderComboComponentesForm(){
+  const tipo=document.getElementById('combo-tipo').value;
+  const tipos=comboComponentesTipo[tipo]||[];
+  const req=compRequerido[tipo]||{};
+  document.getElementById('combo-componentes-form').innerHTML=tipos.map((t,i)=>{
+    const disponibles=activos.filter(a=>a.tipo===t&&a.estado==='Disponible'&&!a.comboId);
+    const esReq=req[i]!==false;
+    return `<div class="form-group" style="margin-bottom:10px;">
+      <label>${tipoIcon(t)} ${t}${esReq?' <span style="color:var(--danger);">*</span>':' <span style="color:var(--text3);font-size:10px;">(opcional)</span>'}</label>
+      <select class="select" id="combo-comp-${i}" data-tipo="${t}">
+        <option value="">— Sin asignar —</option>
+        ${disponibles.map(a=>`<option value="${a.id}">${a.marca} ${a.modelo} (${a.codigo})</option>`).join('')}
+      </select>
+    </div>`;
+  }).join('');
+}
+
+function guardarCombo(){
+  const tipo=document.getElementById('combo-tipo').value;
+  const usuario=document.getElementById('combo-usuario').value;
+  const obs=document.getElementById('combo-obs').value;
+  const tipos=comboComponentesTipo[tipo]||[];
+  const req=compRequerido[tipo]||{};
+  const componentes=[];
+  let valid=true;
+  tipos.forEach((t,i)=>{
+    const sel=document.getElementById('combo-comp-'+i);
+    const activoId=sel?parseInt(sel.value)||null:null;
+    if(req[i]!==false&&!activoId){
+      alert(`El componente "${t}" es requerido.`);valid=false;return;
+    }
+    componentes.push({tipo:t,activoId,requerido:req[i]!==false});
+  });
+  if(!valid)return;
+  const num=combos.length+1;
+  const newId=`COMBO-${tipo==='PC'?'PC':'LAP'}${String(num).padStart(3,'0')}`;
+  const u=usuarios.find(x=>x.nombre===usuario);
+  const area=u?u.area:'';
+  const hoy=new Date().toISOString().split('T')[0];
+  combos.push({id:newId,tipo,usuario,area,obs,fecha:hoy,componentes});
+  // Marcar activos como asignados al combo
+  componentes.forEach(c=>{
+    if(c.activoId){
+      const a=activos.find(x=>x.id===c.activoId);
+      if(a){a.comboId=newId;a.estado='Asignado';a.asignado=usuario;a.area=area;}
+    }
+  });
+  if(usuario){
+    // crear asignaciones para cada componente
+    componentes.filter(c=>c.activoId).forEach(c=>{
+      const id=asignaciones.length+1;
+      asignaciones.push({id,num:`ASIGN-${String(id).padStart(4,'0')}-${new Date().getFullYear()}`,activoId:c.activoId,usuario,area,fechaEntrega:hoy,fechaDevolucion:'',estado:'Activa',obs:`Combo ${newId}`});
+      historialActivos.push({id:historialActivos.length+1,activoId:c.activoId,evento:'Asignación',comboId:newId,detalle:`Asignado a ${usuario} en combo ${newId}`,fechaInicio:hoy,fechaFin:null,estado:'Asignado'});
+    });
+  }
+  closeModal('modal-nuevo-combo');
+  renderCombos(); renderActivos(); renderHome();
+}
+
+function eliminarCombo(id){
+  if(!confirm(`¿Eliminar combo ${id}? Los activos quedarán disponibles.`))return;
+  const c=combos.find(x=>x.id===id);
+  if(c) c.componentes.forEach(comp=>{
+    if(comp.activoId){const a=activos.find(x=>x.id===comp.activoId);if(a){a.comboId=null;a.estado='Disponible';a.asignado='';a.area='';}}
+  });
+  combos=combos.filter(x=>x.id!==id);
+  renderCombos();renderActivos();
+}
+function editarCombo(id){alert(`Edición de combo ${id}: funcionalidad en desarrollo. Por ahora elimina y recrea el combo para modificar componentes.`);}
+
+// Reemplazo de componente
+let _reemplazoCtx={comboId:null,tipo:null,activoIdActual:null};
+function abrirReemplazo(activoId){
+  const a=activos.find(x=>x.id===activoId);if(!a||!a.comboId)return;
+  abrirReemplazoCombo(a.comboId,a.tipo);
+}
+function abrirReemplazoCombo(comboId,tipo){
+  const c=combos.find(x=>x.id===comboId);if(!c)return;
+  const comp=c.componentes.find(x=>x.tipo===tipo);
+  const activoActual=comp&&comp.activoId?activos.find(a=>a.id===comp.activoId):null;
+  _reemplazoCtx={comboId,tipo,activoIdActual:comp?comp.activoId:null};
+  document.getElementById('reemplazar-info').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
+      <div><span style="color:var(--text2);font-size:11px">Combo</span><br><strong>${comboId}</strong></div>
+      <div><span style="color:var(--text2);font-size:11px">Tipo de componente</span><br><strong>${tipoIcon(tipo)} ${tipo}</strong></div>
+      <div style="grid-column:1/-1"><span style="color:var(--text2);font-size:11px">Activo actual</span><br>
+        <strong>${activoActual?activoActual.codigo+' — '+activoActual.marca+' '+activoActual.modelo:'Sin asignar'}</strong>
+        ${activoActual?' '+badgeEstado(activoActual.estado):''}
+      </div>
+    </div>`;
+  const disponibles=activos.filter(a=>a.tipo===tipo&&a.estado==='Disponible'&&!a.comboId);
+  const sel=document.getElementById('reemplazar-select');
+  sel.innerHTML='<option value="">— Seleccionar reemplazo —</option>'+
+    disponibles.map(a=>`<option value="${a.id}">${a.marca} ${a.modelo} (${a.codigo})</option>`).join('');
+  if(!disponibles.length) sel.innerHTML='<option value="">Sin activos disponibles del mismo tipo</option>';
+  openModal('modal-reemplazar-comp');
+}
+function confirmarReemplazo(){
+  const nuevoId=parseInt(document.getElementById('reemplazar-select').value);
+  const motivo=document.getElementById('reemplazar-motivo').value||'Sin especificar';
+  if(!nuevoId){alert('Selecciona un activo de reemplazo.');return;}
+  const {comboId,tipo,activoIdActual}=_reemplazoCtx;
+  const c=combos.find(x=>x.id===comboId);if(!c)return;
+  const hoy=new Date().toISOString().split('T')[0];
+  // Cerrar historial del activo anterior
+  if(activoIdActual){
+    const h=historialActivos.filter(x=>x.activoId===activoIdActual&&!x.fechaFin);
+    h.forEach(x=>{x.fechaFin=hoy;});
+  }
+  // Actualizar componente en combo
+  const comp=c.componentes.find(x=>x.tipo===tipo);
+  if(comp) comp.activoId=nuevoId;
+  // Actualizar activos
+  if(activoIdActual){
+    const aViejo=activos.find(x=>x.id===activoIdActual);
+    if(aViejo){aViejo.comboId=null;aViejo.asignado='';aViejo.area='';}
+  }
+  const aNuevo=activos.find(x=>x.id===nuevoId);
+  if(aNuevo){
+    aNuevo.comboId=comboId;aNuevo.estado='Asignado';
+    aNuevo.asignado=c.usuario;aNuevo.area=c.area;
+  }
+  // Agregar historial nuevo
+  historialActivos.push({id:historialActivos.length+1,activoId:nuevoId,evento:'Asignación',comboId,detalle:`Reemplazo en ${comboId}: ${motivo}`,fechaInicio:hoy,fechaFin:null,estado:'Asignado'});
+  // Nueva asignación
+  const aid=asignaciones.length+1;
+  asignaciones.push({id:aid,num:`ASIGN-${String(aid).padStart(4,'0')}-${new Date().getFullYear()}`,activoId:nuevoId,usuario:c.usuario,area:c.area,fechaEntrega:hoy,fechaDevolucion:'',estado:'Activa',obs:`Reemplazo en ${comboId}: ${motivo}`});
+  closeModal('modal-reemplazar-comp');
+  renderCombos();renderActivos();
+  alert(`✅ Reemplazo realizado. El nuevo componente ${aNuevo?aNuevo.codigo:''} ha sido asignado al ${comboId}.`);
+}
+
+// Scan sticker
+function buscarSticker(){
+  const codigo=document.getElementById('scan-input').value.trim().toUpperCase();
+  const a=activos.find(x=>x.codigo===codigo);
+  const res=document.getElementById('scan-resultado');
+  if(!a){res.innerHTML=`<div class="scan-result"><p style="color:var(--danger);">❌ Activo no encontrado: <strong>${codigo}</strong></p></div>`;return;}
+  const combo=a.comboId?combos.find(c=>c.id===a.comboId):null;
+  res.innerHTML=`<div class="scan-result">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <span style="font-size:28px;">${tipoIcon(a.tipo)}</span>
+      <div><strong style="font-size:14px;">${a.marca} ${a.modelo}</strong><br><span style="font-family:var(--mono);font-size:12px;color:var(--accent);">${a.codigo}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+      <div><span style="color:var(--text2);">Tipo</span><br><strong>${a.tipo}</strong></div>
+      <div><span style="color:var(--text2);">Estado</span><br>${badgeEstado(a.estado)}</div>
+      <div><span style="color:var(--text2);">Combo</span><br><strong>${a.comboId?'<span class="badge badge-purple">'+a.comboId+'</span>':'—'}</strong></div>
+      <div><span style="color:var(--text2);">Asignado a</span><br><strong>${a.asignado||'—'}</strong></div>
+      ${combo?`<div style="grid-column:1/-1"><span style="color:var(--text2);">Componentes del combo ${combo.id}</span><br><span style="font-size:11px;">${combo.componentes.filter(c=>c.activoId).map(c=>{const ac=activos.find(x=>x.id===c.activoId);return ac?ac.codigo+' ('+c.tipo+')':'';}).join(' · ')}</span></div>`:''}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+//  ASIGNACIONES
+// ============================================================
+function renderAsignaciones(data){
+  const list=data||asignaciones;
+  document.getElementById('asign-stat-total').textContent=asignaciones.length;
+  document.getElementById('asign-stat-activas').textContent=asignaciones.filter(a=>a.estado==='Activa').length;
+  document.getElementById('asign-stat-devueltas').textContent=asignaciones.filter(a=>a.estado==='Devuelta').length;
+  const rows=list.map(a=>{
+    const ac=activos.find(x=>x.id===a.activoId);
+    const nombre=ac?tipoIcon(ac.tipo)+' '+ac.marca+' '+ac.modelo:'—';
+    const codigo=ac?ac.codigo:'—';
+    return `<tr>
+      <td><span style="font-family:var(--mono);font-size:11px;color:var(--accent)">${a.num}</span></td>
+      <td>${nombre}</td>
+      <td><span style="font-family:var(--mono);font-size:11px">${codigo}</span></td>
+      <td><strong>${a.usuario}</strong></td>
+      <td style="color:var(--text2)">${a.area}</td>
+      <td style="font-size:12px">${a.fechaEntrega}</td>
+      <td style="font-size:12px">${a.fechaDevolucion||'<span style="color:var(--text3)">—</span>'}</td>
+      <td>${a.estado==='Activa'?'<span class="badge badge-green">Activa</span>':'<span class="badge badge-gray">Devuelta</span>'}</td>
+      <td><div class="btn-group">
+        <button class="btn btn-sm btn-success" onclick="abrirActaEntrega(${a.id})">📄 Entrega</button>
+        <button class="btn btn-sm btn-blue" onclick="abrirActaDevolucion(${a.id})">↩️ Devolución</button>
+        ${a.estado==='Activa'?`<button class="btn btn-sm btn-danger" onclick="registrarDevolucion(${a.id})">✔ Devolver</button>`:''}
+      </div></td></tr>`;
+  }).join('');
+  document.getElementById('tbody-asignaciones').innerHTML=rows||'<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:24px;">Sin asignaciones</td></tr>';
+}
+function filterAsignaciones(){
+  const q=document.getElementById('search-asign').value.toLowerCase();
+  if(!q){renderAsignaciones();return;}
+  renderAsignaciones(asignaciones.filter(a=>{
+    const ac=activos.find(x=>x.id===a.activoId);
+    return `${a.num}${a.usuario}${a.area}${ac?ac.codigo:''}${ac?ac.marca:''}${ac?ac.modelo:''}`.toLowerCase().includes(q);
+  }));
+}
+function registrarDevolucion(id){
+  const a=asignaciones.find(x=>x.id===id);if(!a)return;
+  if(!confirm(`¿Registrar devolución del activo asignado a ${a.usuario}?`))return;
+  a.estado='Devuelta';a.fechaDevolucion=new Date().toISOString().split('T')[0];
+  const ac=activos.find(x=>x.id===a.activoId);
+  if(ac){ac.asignado='';ac.area='';ac.estado='Disponible';ac.comboId=null;}
+  renderAsignaciones();
+}
+
+// Wizard asignacion
+let _asignWizard={areaId:null,areaNombre:null,usuarioNombre:null,activoId:null};
+function initWizard(){
+  _asignWizard={areaId:null,areaNombre:null,usuarioNombre:null,activoId:null};
+  asignStep(1);
+  const allAreas=[...new Set(usuarios.map(u=>u.area).filter(Boolean))];
+  document.getElementById('area-cards-grid').innerHTML=allAreas.map(a=>`
+    <div class="sel-card" onclick="selectArea('${a}',this)">
+      <span class="sc-icon">${areaIcon(a)}</span><span class="sc-name">${a}</span>
+      <span class="sc-sub">${usuarios.filter(u=>u.area===a&&u.estado==='Activo').length} usuario(s)</span>
+    </div>`).join('');
+  document.getElementById('btn-step1-next').disabled=true;
+  document.getElementById('as-fecha').value=new Date().toISOString().split('T')[0];
+}
+function selectArea(nombre,el){document.querySelectorAll('#area-cards-grid .sel-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');_asignWizard.areaNombre=nombre;document.getElementById('btn-step1-next').disabled=false;}
+function selectUsuario(nombre,el){document.querySelectorAll('#usuario-cards-grid .sel-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');_asignWizard.usuarioNombre=nombre;document.getElementById('btn-step2-next').disabled=false;}
+function selectActivoModal(id,el){document.querySelectorAll('#activo-cards-grid .sel-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');_asignWizard.activoId=id;document.getElementById('btn-step3-next').disabled=false;}
+function filtrarActivosModal(){renderActivosModalCards(document.getElementById('as-buscar-activo').value.toLowerCase());}
+function renderActivosModalCards(q){
+  const libres=activos.filter(a=>a.estado!=='Asignado'&&a.estado!=='Dado de baja'&&(!q||`${a.tipo}${a.marca}${a.modelo}${a.codigo}`.toLowerCase().includes(q)));
+  document.getElementById('activo-cards-grid').innerHTML=libres.length?libres.map(a=>`
+    <div class="sel-card${_asignWizard.activoId===a.id?' selected':''}" onclick="selectActivoModal(${a.id},this)">
+      <span class="sc-icon">${tipoIcon(a.tipo)}</span><span class="sc-name">${a.marca} ${a.modelo}</span>
+      <span class="sc-sub">${a.codigo}</span><span class="sc-sub" style="margin-top:4px;">${badgeEstado(a.estado)}</span>
+    </div>`).join('')
+    :'<div style="grid-column:1/-1;text-align:center;padding:24px;"><p style="color:var(--text2);">📭 Sin activos disponibles</p></div>';
+}
+function asignStep(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('asign-step-'+i).classList.toggle('hidden',i!==n);
+    const ind=document.getElementById('step-ind-'+i);
+    ind.classList.remove('active','done');
+    if(i===n)ind.classList.add('active');else if(i<n)ind.classList.add('done');
+  });
+  if(n===2){
+    document.getElementById('area-seleccionada-label').textContent=_asignWizard.areaNombre;
+    const us=usuarios.filter(u=>u.area===_asignWizard.areaNombre&&u.estado==='Activo');
+    document.getElementById('usuario-cards-grid').innerHTML=us.length?us.map(u=>`
+      <div class="sel-card${_asignWizard.usuarioNombre===u.nombre?' selected':''}" onclick="selectUsuario('${u.nombre}',this)">
+        <span class="sc-icon" style="width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;margin:0 auto 6px;">${u.nombre[0]}${u.apellido[0]}</span>
+        <span class="sc-name">${u.nombre} ${u.apellido}</span><span class="sc-sub">${u.rol}</span>
+      </div>`).join(''):'<p style="color:var(--text3);font-size:13px;padding:12px;grid-column:1/-1;">Sin usuarios en esta área</p>';
+    document.getElementById('btn-step2-next').disabled=!_asignWizard.usuarioNombre;
+  }
+  if(n===3){document.getElementById('usuario-seleccionado-label').textContent=_asignWizard.usuarioNombre;document.getElementById('as-buscar-activo').value='';renderActivosModalCards('');document.getElementById('btn-step3-next').disabled=!_asignWizard.activoId;}
+  if(n===4){
+    const ac=activos.find(x=>x.id===_asignWizard.activoId);
+    document.getElementById('asign-resumen').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
+        <div><span style="color:var(--text2);font-size:11px;display:block;">Área</span><strong>${_asignWizard.areaNombre}</strong></div>
+        <div><span style="color:var(--text2);font-size:11px;display:block;">Colaborador</span><strong>${_asignWizard.usuarioNombre}</strong></div>
+        <div><span style="color:var(--text2);font-size:11px;display:block;">Activo</span><strong>${ac?ac.tipo+' '+ac.marca+' '+ac.modelo:'—'}</strong></div>
+        <div><span style="color:var(--text2);font-size:11px;display:block;">Código</span><strong style="font-family:var(--mono)">${ac?ac.codigo:'—'}</strong></div>
+      </div>`;
+  }
+}
+function guardarAsignacion(){
+  const activoId=_asignWizard.activoId,usuario=_asignWizard.usuarioNombre,area=_asignWizard.areaNombre;
+  if(!activoId||!usuario||!area){alert('Completa todos los pasos.');return;}
+  const fecha=document.getElementById('as-fecha').value||new Date().toISOString().split('T')[0];
+  const estado=document.getElementById('as-estado').value;
+  const obs=document.getElementById('as-obs').value;
+  const id=asignaciones.length+1;
+  const num='ASIGN-'+String(id).padStart(4,'0')+'-'+new Date().getFullYear();
+  asignaciones.push({id,num,activoId,usuario,area,fechaEntrega:fecha,fechaDevolucion:'',estado,obs});
+  const a=activos.find(x=>x.id===activoId);
+  if(a){a.asignado=usuario;a.area=area;a.estado='Asignado';}
+  historialActivos.push({id:historialActivos.length+1,activoId,evento:'Asignación',comboId:a&&a.comboId?a.comboId:null,detalle:`Asignado a ${usuario}`,fechaInicio:fecha,fechaFin:null,estado:'Asignado'});
+  closeModal('modal-nueva-asignacion');
+  document.getElementById('as-obs').value='';
+  renderAsignaciones();renderHome();
+}
+
+// ============================================================
+//  USUARIOS
+// ============================================================
+function nombreCompleto(u){ return `${u.nombre} ${u.apellido}`; }
+function generarCorreo(nombre,apellido){
+  const n=(nombre||'').trim().toLowerCase().replace(/\s+/g,'');
+  const a=(apellido||'').trim().toLowerCase().replace(/\s+/g,'');
+  if(!n||!a) return '';
+  return n[0]+a+'@pymcourier.pe';
+}
+function autoCorreoUsuario(){
+  const n=document.getElementById('u-nombre').value;
+  const a=document.getElementById('u-apellido').value;
+  document.getElementById('u-correo').value=generarCorreo(n,a);
+}
+function autoCorreoEditar(){
+  const n=document.getElementById('eu-nombre').value;
+  const a=document.getElementById('eu-apellido').value;
+  document.getElementById('eu-correo').value=generarCorreo(n,a);
+}
+function poblarAreaSelect(selectId){
+  const sel=document.getElementById(selectId);
+  sel.innerHTML='<option value="">— Seleccionar área —</option>'+AREAS_LISTA.map(a=>`<option value="${a}">${areaIcon(a)} ${a}</option>`).join('');
+}
+function renderUsuarios(){
+  const rows=usuarios.map(u=>{
+    const asig=activos.filter(a=>a.asignado===nombreCompleto(u)).length;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;">${u.nombre[0]}${u.apellido[0]}</div>
+        <strong>${nombreCompleto(u)}</strong></div></td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--text2)">${u.correo}</td>
+      <td>
+        <div class="pwd-field" style="max-width:160px;">
+          <input type="password" value="${u.pwd||''}" id="upwd-${u.id}" class="input" style="padding:4px 32px 4px 8px;font-size:12px;" readonly>
+          <button class="pwd-toggle" onclick="togglePwd('upwd-${u.id}',this)">👁</button>
+        </div>
+      </td>
+      <td>${rolBadge(u.rol)}</td>
+      <td>${u.area}</td>
+      <td style="font-family:var(--mono);font-size:12px">${asig} activo${asig!==1?'s':''}</td>
+      <td><span class="badge badge-green">${u.estado}</span></td>
+      <td><div class="btn-group">
+        <button class="btn btn-sm" onclick="abrirEditarUsuario(${u.id})">Ver</button>
+        <button class="btn btn-sm btn-danger" onclick="eliminarUsuario(${u.id})">🗑️</button>
+      </div></td></tr>`;
+  }).join('');
+  document.getElementById('tbody-usuarios').innerHTML=rows;
+}
+function rolBadge(r){
+  if(r==='Super Admin') return '<span class="role-pill role-superadmin">Super Admin</span>';
+  if(r==='Administrador') return '<span class="role-pill role-admin">Administrador</span>';
+  return '<span class="role-pill role-user">Usuario</span>';
+}
+function guardarUsuario(){
+  const nombre=document.getElementById('u-nombre').value.trim();
+  const apellido=document.getElementById('u-apellido').value.trim();
+  if(!nombre||!apellido){alert('Ingresa nombre y apellido.');return;}
+  const area=document.getElementById('u-area').value;
+  if(!area){alert('Selecciona un área.');return;}
+  const pwd=document.getElementById('u-pwd').value;
+  usuarios.push({id:usuarios.length+1,nombre,apellido,correo:generarCorreo(nombre,apellido),pwd,rol:document.getElementById('u-rol').value,area,estado:'Activo'});
+  closeModal('modal-nuevo-usuario');
+  renderUsuarios();
+  ['u-nombre','u-apellido','u-pwd'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('u-correo').value='';
+}
+let _editUserId=null;
+function abrirEditarUsuario(id){
+  const u=usuarios.find(x=>x.id===id);if(!u)return;
+  _editUserId=id;
+  document.getElementById('eu-nombre').value=u.nombre;
+  document.getElementById('eu-apellido').value=u.apellido;
+  document.getElementById('eu-correo').value=u.correo;
+  document.getElementById('eu-rol').value=u.rol;
+  document.getElementById('eu-pwd').value=u.pwd||'';
+  openModal('modal-editar-usuario');
+}
+function guardarEdicionUsuario(){
+  const u=usuarios.find(x=>x.id===_editUserId);if(!u)return;
+  u.nombre=document.getElementById('eu-nombre').value.trim()||u.nombre;
+  u.apellido=document.getElementById('eu-apellido').value.trim()||u.apellido;
+  u.correo=document.getElementById('eu-correo').value||generarCorreo(u.nombre,u.apellido);
+  u.rol=document.getElementById('eu-rol').value;
+  const newPwd=document.getElementById('eu-pwd').value;
+  if(newPwd) u.pwd=newPwd;
+  closeModal('modal-editar-usuario');renderUsuarios();
+}
+function eliminarUsuario(id){if(confirm('¿Eliminar este usuario?')){usuarios=usuarios.filter(u=>u.id!==id);renderUsuarios();}}
+
+// ============================================================
+//  CORREOS
+// ============================================================
+function renderCorreos(data){
+  const rows=(data||correos).map(c=>`
+    <tr><td><strong>${c.correo}</strong></td>
+    <td>${c.tipo==='Outlook'?'🔵':'🔴'} ${c.tipo}</td>
+    <td>${c.asignado}</td><td>${c.area}</td>
+    <td><div class="pwd-field" style="max-width:160px;">
+      <input type="password" value="${c.pwd}" id="pwd-${c.id}" class="input" style="padding:4px 32px 4px 8px;font-size:12px;" readonly>
+      <button class="pwd-toggle" onclick="togglePwd('pwd-${c.id}',this)">👁</button></div></td>
+    <td><span class="badge badge-green">${c.estado}</span></td>
+    <td><button class="btn btn-sm btn-danger" onclick="eliminarCorreo(${c.id})">🗑️</button></td></tr>`).join('');
+  document.getElementById('tbody-correos').innerHTML=rows||'<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px;">Sin correos</td></tr>';
+}
+function filterCorreos(){const q=document.getElementById('search-correos').value.toLowerCase();renderCorreos(correos.filter(c=>`${c.correo}${c.asignado}${c.area}`.toLowerCase().includes(q)));}
+function guardarCorreo(){
+  correos.push({id:correos.length+1,correo:document.getElementById('c-correo').value,tipo:document.getElementById('c-tipo').value,asignado:document.getElementById('c-asignado').value,area:document.getElementById('c-area').value,pwd:document.getElementById('c-pwd').value,estado:'Activo'});
+  closeModal('modal-nuevo-correo');renderCorreos();
+  ['c-correo','c-asignado','c-area','c-pwd'].forEach(id=>document.getElementById(id).value='');
+}
+function eliminarCorreo(id){if(confirm('¿Eliminar?')){correos=correos.filter(c=>c.id!==id);renderCorreos();}}
+
+// ============================================================
+//  REPORTES / INCIDENCIAS
+// ============================================================
+const prioridadPorTipo={'Hardware':'Alta','Software':'Media','Red / Conectividad':'Alta','Periféricos':'Baja','Seguridad':'Crítica','Acceso / Credenciales':'Alta','Correo electrónico':'Media','Otro':'Baja'};
+const prioridadColor={'Crítica':'#e84b4b','Alta':'#f0a500','Media':'#3b9eff','Baja':'#8a92a8'};
+function autoprioridadIncidencia(){
+  const p=prioridadPorTipo[document.getElementById('i-tipo').value]||'Media';
+  document.getElementById('i-prioridad').value=p;
+  const d=document.getElementById('i-prioridad-display');d.value=p;d.style.color=prioridadColor[p]||'var(--text)';
+}
+function toggleTerceroIncidencia(){
+  const check=document.getElementById('i-tercero-check').checked;
+  document.getElementById('i-campo-activo').classList.toggle('hidden',check);
+  document.getElementById('i-campo-tercero').classList.toggle('hidden',!check);
+  document.getElementById('i-campo-label').textContent=check?'Usuario que tiene el problema':'Activo relacionado';
+  if(check){
+    const sel=document.getElementById('i-usuario-select');
+    sel.innerHTML='<option value="">— Seleccionar usuario afectado —</option>'+usuarios.map(u=>`<option value="${nombreCompleto(u)}">${nombreCompleto(u)} — ${u.area}</option>`).join('');
+    document.getElementById('i-usuario').removeAttribute('readonly');document.getElementById('i-usuario').style.opacity='1';
+    document.getElementById('i-reportado-hint').textContent='(solicitante — editable)';
+  } else {
+    document.getElementById('i-usuario').value='Super Admin';document.getElementById('i-usuario').setAttribute('readonly',true);document.getElementById('i-usuario').style.opacity='.75';
+    document.getElementById('i-reportado-hint').textContent='(usuario en sesión)';
+  }
+}
+function initIncidenciaModal(){
+  document.getElementById('i-tercero-check').checked=false;
+  document.getElementById('i-campo-activo').classList.remove('hidden');
+  document.getElementById('i-campo-tercero').classList.add('hidden');
+  document.getElementById('i-campo-label').textContent='Activo relacionado';
+  document.getElementById('i-activo').value='';document.getElementById('i-desc').value='';
+  document.getElementById('i-tipo').value='Hardware';
+  document.getElementById('i-usuario').value='Super Admin';document.getElementById('i-usuario').setAttribute('readonly',true);document.getElementById('i-usuario').style.opacity='.75';
+  document.getElementById('i-reportado-hint').textContent='(usuario en sesión)';
+  autoprioridadIncidencia();
+}
+function renderReportes(){
+  const rows=reportes.map(r=>`
+    <tr><td style="font-family:var(--mono);font-size:12px">#${String(r.id).padStart(3,'0')}</td>
+    <td>${r.usuario}</td><td><span class="badge badge-gray">${r.tipo}</span></td>
+    <td style="max-width:200px;white-space:normal">${r.desc}</td>
+    <td>${badgePrioridad(r.prioridad)}</td><td>${badgeEstadoR(r.estado)}</td>
+    <td style="font-size:12px;color:var(--text2)">${r.fecha}</td>
+    <td><div class="btn-group">
+      <button class="btn btn-sm btn-success" onclick="cambiarEstadoR(${r.id})">✅ Resolver</button>
+      <button class="btn btn-sm btn-danger" onclick="eliminarReporte(${r.id})">🗑️</button>
+    </div></td></tr>`).join('');
+  document.getElementById('tbody-reportes').innerHTML=rows||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px;">Sin reportes</td></tr>';
+  document.getElementById('badge-reportes').textContent=reportes.filter(r=>r.estado==='Abierto').length;
+}
+function badgePrioridad(p){if(p==='Alta'||p==='Crítica')return`<span class="badge badge-red">${p}</span>`;if(p==='Media')return`<span class="badge badge-warn">${p}</span>`;return`<span class="badge badge-gray">${p}</span>`;}
+function badgeEstadoR(e){if(e==='Resuelto')return'<span class="badge badge-green">Resuelto</span>';if(e==='En proceso')return'<span class="badge badge-blue">En proceso</span>';return'<span class="badge badge-warn">Abierto</span>';}
+function guardarIncidencia(){
+  const esTercero=document.getElementById('i-tercero-check').checked;
+  const usuAfectado=esTercero?(document.getElementById('i-usuario-select').value||'Sin especificar'):'Super Admin';
+  const reportadoPor=document.getElementById('i-usuario').value||'Super Admin';
+  reportes.push({id:reportes.length+1,usuario:esTercero?`${usuAfectado} (vía ${reportadoPor})`:reportadoPor,tipo:document.getElementById('i-tipo').value,desc:document.getElementById('i-desc').value||'Sin descripción',prioridad:document.getElementById('i-prioridad').value,estado:'Abierto',fecha:new Date().toISOString().split('T')[0],activo:esTercero?'':document.getElementById('i-activo').value});
+  closeModal('modal-nueva-incidencia');renderReportes();renderHome();
+}
+function cambiarEstadoR(id){const r=reportes.find(x=>x.id===id);if(r){r.estado=r.estado==='Abierto'?'En proceso':'Resuelto';renderReportes();renderHome();}}
+function eliminarReporte(id){if(confirm('¿Eliminar?')){reportes=reportes.filter(r=>r.id!==id);renderReportes();renderHome();}}
+
+// ============================================================
+//  PERFIL
+// ============================================================
+function renderPerfil(){
+  const mis=activos.filter(a=>a.asignado==='Super Admin');
+  document.getElementById('perfil-activos').innerHTML=mis.length?mis.map(a=>`
+    <div class="assign-card"><span class="assign-icon">${tipoIcon(a.tipo)}</span>
+    <div class="assign-info"><strong>${a.tipo} — ${a.marca} ${a.modelo}</strong><span>Código: ${a.codigo} | S/N: ${a.serie}</span></div>
+    </div>`).join(''):'<p class="text-muted text-sm">Sin activos asignados actualmente.</p>';
+}
+function selectReportType(el,type){document.querySelectorAll('.report-type-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');selectedReportType=type;}
+function generarReportePerfil(){if(!selectedReportType){alert('Selecciona un tipo de reporte.');return;}alert(`Generando reporte: ${selectedReportType}\n(Funcionalidad en integración)`);}
+
+// ============================================================
+//  PDF ACTAS
+// ============================================================
+function row2col(l1,v1,l2,v2){return`<tr><td style="padding:6px 12px;background:#f5f5f5;font-weight:bold;width:20%;border:1px solid #ccc;font-size:11px;">${l1}</td><td style="padding:6px 12px;border:1px solid #ccc;width:30%;">${v1}</td>${l2?`<td style="padding:6px 12px;background:#f5f5f5;font-weight:bold;width:20%;border:1px solid #ccc;font-size:11px;">${l2}</td><td style="padding:6px 12px;border:1px solid #ccc;width:30%;">${v2}</td>`:'<td colspan="2" style="border:1px solid #ccc;"></td>'}</tr>`;}
+function buildActaEntregaHTML(asig){
+  const ac=activos.find(x=>x.id===asig.activoId);if(!ac)return'';
+  const hoy=new Date(asig.fechaEntrega+'T12:00:00').toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  return`<div style="max-width:620px;margin:0 auto;font-family:'Times New Roman',serif;color:#111;font-size:13px;line-height:1.7;"><div style="text-align:center;margin-bottom:20px;border-bottom:2px solid #000;padding-bottom:14px;"><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;">PYMCOURIER S.A.C.</div><div style="font-size:19px;font-weight:bold;">ACTA DE ENTREGA DE ACTIVO TECNOLÓGICO</div><div style="font-size:11px;color:#555;">N° ${asig.num}</div></div><p style="margin-bottom:16px;text-align:justify;">En <strong>Lima</strong>, siendo el <strong>${hoy}</strong>, el Área de TI procede a la entrega formal del activo al colaborador indicado.</p><div style="border:1px solid #999;margin-bottom:16px;"><div style="background:#ddd;padding:7px 12px;font-weight:bold;font-size:11px;text-transform:uppercase;">I. Datos del Activo</div><table style="width:100%;border-collapse:collapse;font-size:12px;">${row2col('Código',ac.codigo,'Tipo',ac.tipo)}${row2col('Marca',ac.marca,'Modelo',ac.modelo)}${row2col('N° de serie',ac.serie,'Estado',ac.estado)}${row2col('Combo',ac.comboId||'—','Obs.',asig.obs||'Ninguna')}</table></div><div style="border:1px solid #999;margin-bottom:16px;"><div style="background:#ddd;padding:7px 12px;font-weight:bold;font-size:11px;text-transform:uppercase;">II. Datos del Receptor</div><table style="width:100%;border-collapse:collapse;font-size:12px;">${row2col('Nombres y apellidos',asig.usuario,'Área',asig.area)}${row2col('Fecha de entrega',hoy,'Responsable TI','Super Administrador')}</table></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:36px;"><div style="text-align:center;"><div style="min-height:48px;"></div><div style="border-top:1px solid #000;padding-top:8px;font-size:12px;"><div style="font-weight:bold;">${asig.usuario.toUpperCase()}</div><div style="font-size:11px;">Receptor — Conforme</div></div></div><div style="text-align:center;"><div style="min-height:48px;"></div><div style="border-top:1px solid #000;padding-top:8px;font-size:12px;"><div style="font-weight:bold;">ÁREA DE TECNOLOGÍA</div><div style="font-size:11px;">Entregador</div></div></div></div><div style="text-align:center;margin-top:24px;font-size:10px;color:#999;border-top:1px solid #ddd;padding-top:10px;">AssetTI — PYMCOURIER S.A.C. | ${asig.num} | ${hoy}</div></div>`;
+}
+function abrirActaEntrega(asigId){
+  const asig=asignaciones.find(x=>x.id===asigId);if(!asig)return;
+  const ac=activos.find(x=>x.id===asig.activoId);
+  document.getElementById('pdf-entrega-subtitle').textContent=`${asig.num} — ${asig.usuario} — ${ac?ac.codigo:''}`;
+  document.getElementById('pdf-entrega-content').innerHTML=buildActaEntregaHTML(asig);
+  document.getElementById('pdf-entrega-modal').classList.add('open');
+  window._pdfEntrega=asig;
+}
+function downloadActaEntrega(){
+  const asig=window._pdfEntrega;if(!asig)return;
+  const ac=activos.find(x=>x.id===asig.activoId);
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const hoy=new Date(asig.fechaEntrega+'T12:00:00').toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  doc.setFontSize(8);doc.setTextColor(100);doc.text('PYMCOURIER S.A.C.',105,13,{align:'center'});
+  doc.setFontSize(13);doc.setFont('helvetica','bold');doc.setTextColor(0);doc.text('ACTA DE ENTREGA DE ACTIVO TECNOLÓGICO',105,21,{align:'center'});
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(80);doc.text('N° '+asig.num,105,27,{align:'center'});
+  doc.setDrawColor(0);doc.setLineWidth(0.6);doc.line(14,30,196,30);
+  doc.setFontSize(10);doc.setTextColor(0);
+  const intro=`En Lima, siendo el ${hoy}, el Área de TI procede a la entrega formal del activo al colaborador.`;
+  const lines=doc.splitTextToSize(intro,176);doc.text(lines,14,37);
+  let y=37+lines.length*5+3;
+  function section(t){doc.setFillColor(210,210,210);doc.rect(14,y,182,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(t,16,y+5);doc.setFont('helvetica','normal');doc.setFontSize(9);y+=7;}
+  function twoCol(l1,v1,l2,v2){doc.setFillColor(245,245,245);doc.rect(14,y,45,6,'F');if(l2)doc.rect(105,y,45,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(l1,15,y+4.5);if(l2)doc.text(l2,106,y+4.5);doc.setFont('helvetica','normal');doc.text(String(v1).slice(0,28),60,y+4.5);if(v2)doc.text(String(v2).slice(0,22),151,y+4.5);doc.rect(14,y,91,6);if(l2)doc.rect(105,y,91,6);else doc.rect(14,y,182,6);y+=6;}
+  section('I. DATOS DEL ACTIVO');
+  twoCol('Código',ac?ac.codigo:'—','Tipo',ac?ac.tipo:'—');
+  twoCol('Marca',ac?ac.marca:'—','Modelo',ac?ac.modelo:'—');
+  twoCol('N° de serie',ac?ac.serie:'—','Combo',ac&&ac.comboId?ac.comboId:'—');
+  twoCol('Observaciones',asig.obs||'Ninguna','','');y+=4;
+  section('II. DATOS DEL RECEPTOR');
+  twoCol('Nombres y apellidos',asig.usuario,'Área',asig.area);
+  twoCol('Fecha de entrega',hoy,'Responsable TI','Super Administrador');y+=12;
+  doc.line(25,y+10,85,y+10);doc.line(115,y+10,175,y+10);
+  doc.setFont('helvetica','bold');doc.setFontSize(9);
+  doc.text(asig.usuario.toUpperCase(),55,y+14,{align:'center'});doc.text('ÁREA DE TECNOLOGÍA',145,y+14,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100);
+  doc.text('Receptor — Conforme',55,y+18,{align:'center'});doc.text('Entregador',145,y+18,{align:'center'});
+  doc.setFontSize(8);doc.setTextColor(160);doc.text(`AssetTI — PYMCOURIER | ${asig.num} | ${hoy}`,105,288,{align:'center'});
+  doc.save(`Acta-Entrega-${asig.num}.pdf`);
+}
+function buildActaDevolucionHTML(asig){
+  const ac=activos.find(x=>x.id===asig.activoId);if(!ac)return'';
+  const fd=asig.fechaDevolucion||new Date().toISOString().split('T')[0];
+  const hoyDev=new Date(fd+'T12:00:00').toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  const hoyEnt=new Date(asig.fechaEntrega+'T12:00:00').toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  const numDev=asig.num.replace('ASIGN','DEVOL');
+  return`<div style="max-width:620px;margin:0 auto;font-family:'Times New Roman',serif;color:#111;font-size:13px;line-height:1.7;"><div style="text-align:center;margin-bottom:20px;border-bottom:2px solid #000;padding-bottom:14px;"><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;">PYMCOURIER S.A.C.</div><div style="font-size:19px;font-weight:bold;">ACTA DE DEVOLUCIÓN DE ACTIVO TECNOLÓGICO</div><div style="font-size:11px;color:#555;">N° ${numDev} | Ref.: ${asig.num}</div></div><p style="margin-bottom:16px;text-align:justify;">En <strong>Lima</strong>, siendo el <strong>${hoyDev}</strong>, el colaborador devuelve formalmente el activo asignado el ${hoyEnt}.</p><div style="border:1px solid #999;margin-bottom:16px;"><div style="background:#ddd;padding:7px 12px;font-weight:bold;font-size:11px;text-transform:uppercase;">I. Datos del Activo</div><table style="width:100%;border-collapse:collapse;font-size:12px;">${row2col('Código',ac.codigo,'Tipo',ac.tipo)}${row2col('Marca',ac.marca,'Modelo',ac.modelo)}${row2col('N° de serie',ac.serie,'Entrega original',hoyEnt)}</table></div><div style="border:1px solid #999;margin-bottom:16px;"><div style="background:#ddd;padding:7px 12px;font-weight:bold;font-size:11px;text-transform:uppercase;">II. Datos del que devuelve</div><table style="width:100%;border-collapse:collapse;font-size:12px;">${row2col('Nombres y apellidos',asig.usuario,'Área',asig.area)}${row2col('Fecha de devolución',hoyDev,'Responsable TI receptor','Super Administrador')}</table></div><div style="border:1px solid #999;margin-bottom:16px;"><div style="background:#ddd;padding:7px 12px;font-weight:bold;font-size:11px;text-transform:uppercase;">III. Estado del activo</div><table style="width:100%;border-collapse:collapse;font-size:12px;">${row2col('Estado físico','☐ Bueno &nbsp; ☐ Regular &nbsp; ☐ Dañado','Completo','☐ Sí &nbsp; ☐ No')}</table></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:36px;"><div style="text-align:center;"><div style="min-height:48px;"></div><div style="border-top:1px solid #000;padding-top:8px;font-size:12px;"><div style="font-weight:bold;">${asig.usuario.toUpperCase()}</div><div style="font-size:11px;">Quien devuelve — Conforme</div></div></div><div style="text-align:center;"><div style="min-height:48px;"></div><div style="border-top:1px solid #000;padding-top:8px;font-size:12px;"><div style="font-weight:bold;">ÁREA DE TECNOLOGÍA</div><div style="font-size:11px;">Receptor devolución</div></div></div></div><div style="text-align:center;margin-top:24px;font-size:10px;color:#999;border-top:1px solid #ddd;padding-top:10px;">AssetTI — ${numDev} | ${hoyDev}</div></div>`;
+}
+function abrirActaDevolucion(asigId){
+  const asig=asignaciones.find(x=>x.id===asigId);if(!asig)return;
+  const ac=activos.find(x=>x.id===asig.activoId);
+  document.getElementById('pdf-devolucion-subtitle').textContent=`${asig.num.replace('ASIGN','DEVOL')} — ${asig.usuario}`;
+  document.getElementById('pdf-devolucion-content').innerHTML=buildActaDevolucionHTML(asig);
+  document.getElementById('pdf-devolucion-modal').classList.add('open');
+  window._pdfDevolucion=asig;
+}
+function downloadActaDevolucion(){
+  const asig=window._pdfDevolucion;if(!asig)return;
+  const ac=activos.find(x=>x.id===asig.activoId);
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const fd=asig.fechaDevolucion||new Date().toISOString().split('T')[0];
+  const hoyDev=new Date(fd+'T12:00:00').toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  const hoyEnt=new Date(asig.fechaEntrega+'T12:00:00').toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  const numDev=asig.num.replace('ASIGN','DEVOL');
+  doc.setFontSize(8);doc.setTextColor(100);doc.text('PYMCOURIER S.A.C.',105,13,{align:'center'});
+  doc.setFontSize(13);doc.setFont('helvetica','bold');doc.setTextColor(0);doc.text('ACTA DE DEVOLUCIÓN DE ACTIVO TECNOLÓGICO',105,21,{align:'center'});
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(80);doc.text('N° '+numDev+' | Ref.: '+asig.num,105,27,{align:'center'});
+  doc.setDrawColor(0);doc.setLineWidth(0.6);doc.line(14,30,196,30);
+  doc.setFontSize(10);doc.setTextColor(0);
+  const intro=`En Lima, siendo el ${hoyDev}, el colaborador devuelve formalmente el activo asignado el ${hoyEnt}.`;
+  const lines=doc.splitTextToSize(intro,176);doc.text(lines,14,37);
+  let y=37+lines.length*5+3;
+  function section(t){doc.setFillColor(210,210,210);doc.rect(14,y,182,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(t,16,y+5);doc.setFont('helvetica','normal');doc.setFontSize(9);y+=7;}
+  function twoCol(l1,v1,l2,v2){doc.setFillColor(245,245,245);doc.rect(14,y,45,6,'F');if(l2)doc.rect(105,y,45,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(l1,15,y+4.5);if(l2)doc.text(l2,106,y+4.5);doc.setFont('helvetica','normal');doc.text(String(v1).slice(0,28),60,y+4.5);if(v2)doc.text(String(v2).slice(0,22),151,y+4.5);doc.rect(14,y,91,6);if(l2)doc.rect(105,y,91,6);else doc.rect(14,y,182,6);y+=6;}
+  section('I. DATOS DEL ACTIVO');twoCol('Código',ac?ac.codigo:'—','Tipo',ac?ac.tipo:'—');twoCol('Marca',ac?ac.marca:'—','Modelo',ac?ac.modelo:'—');twoCol('Entrega original',hoyEnt,'','');y+=4;
+  section('II. DATOS DEL QUE DEVUELVE');twoCol('Nombres y apellidos',asig.usuario,'Área',asig.area);twoCol('Fecha devolución',hoyDev,'Resp. TI','Super Administrador');y+=4;
+  section('III. ESTADO');twoCol('Estado físico','[ ] Bueno  [ ] Regular  [ ] Dañado','Completo','[ ] Sí  [ ] No');y+=12;
+  doc.line(25,y,85,y);doc.line(115,y,175,y);
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(asig.usuario.toUpperCase(),55,y+4,{align:'center'});doc.text('ÁREA DE TECNOLOGÍA',145,y+4,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100);doc.text('Quien devuelve',55,y+8,{align:'center'});doc.text('Receptor devolución',145,y+8,{align:'center'});
+  doc.setFontSize(8);doc.setTextColor(160);doc.text(`AssetTI — ${numDev} | ${hoyDev}`,105,288,{align:'center'});
+  doc.save(`Acta-Devolucion-${numDev}.pdf`);
+}
+
+// ============================================================
+//  MODALS / UTILS
+// ============================================================
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-nueva-asignacion') initWizard();
+  if(id==='modal-nuevo-activo'){
+    if(!currentActivo){
+      generarCodigoActivo(); // genera código Y actualiza visibilidad del campo pwd
+    }
+  }
+  if(id==='modal-nueva-incidencia') initIncidenciaModal();
+  if(id==='modal-nuevo-usuario'){poblarAreaSelect('u-area');document.getElementById('modal-usuario-titulo').textContent='👤 Crear usuario';currentActivo=null;}
+  if(id==='modal-nuevo-combo'){poblarComboUsuarios();renderComboComponentesForm();}
+  if(id==='modal-scan-sticker'){document.getElementById('scan-input').value='';document.getElementById('scan-resultado').innerHTML='';}
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function poblarComboUsuarios(){
+  const sel=document.getElementById('combo-usuario');
+  sel.innerHTML='<option value="">— Sin asignar —</option>'+usuarios.map(u=>`<option value="${nombreCompleto(u)}">${nombreCompleto(u)} — ${u.area}</option>`).join('');
+}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+document.querySelectorAll('.pdf-modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+function togglePwd(inputId,btn){
+  const el=document.getElementById(inputId);
+  if(!el)return;
+  el.type=el.type==='password'?'text':'password';
+  btn.textContent=el.type==='password'?'👁':'🙈';
+}
+
+// ============================================================
+//  RENDER ALL — arranca la app
+// ============================================================
+function renderAll(){
+  renderHome();
+  renderActivos();
+}
+</script>
+</body>
+</html>

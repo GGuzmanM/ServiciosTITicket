@@ -1,0 +1,22 @@
+<div class="modal-overlay" id="modal-nuevo-combo">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header"><h3>📦 Crear combo de equipo</h3><button class="modal-close" data-close="modal-nuevo-combo">✕</button></div>
+    <div class="form-grid" style="margin-bottom:16px;">
+      <div class="form-group"><label>Tipo de combo</label>
+        <select class="select" id="combo-tipo">
+          <option value="PC">PC Completo (Desktop)</option>
+          <option value="Laptop">Laptop con cargador</option>
+        </select></div>
+      <div class="form-group"><label>Asignado a</label>
+        <select class="select" id="combo-usuario"><option value="">— Sin asignar —</option></select></div>
+      <div class="form-group full"><label>Observaciones del combo</label>
+        <input class="input" id="combo-obs" placeholder="Detalles generales del combo..."></div>
+    </div>
+    <h4 style="font-size:13px;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px;">Componentes</h4>
+    <div id="combo-componentes-form"></div>
+    <div class="modal-actions">
+      <button class="btn" data-close="modal-nuevo-combo">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-combo">💾 Crear combo</button>
+    </div>
+  </div>
+</div>

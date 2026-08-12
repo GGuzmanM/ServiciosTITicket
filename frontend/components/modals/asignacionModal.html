@@ -1,0 +1,39 @@
+<div class="modal-overlay" id="modal-nueva-asignacion">
+  <div class="modal">
+    <div class="modal-header"><h3>🔗 Nueva asignación de activo</h3><button class="modal-close" data-close="modal-nueva-asignacion">✕</button></div>
+    <div style="display:flex;align-items:center;gap:0;margin-bottom:20px;">
+      <div class="asign-step active" id="step-ind-1"><span class="step-num">1</span><span class="step-lbl">Área</span></div>
+      <div class="step-line"></div>
+      <div class="asign-step" id="step-ind-2"><span class="step-num">2</span><span class="step-lbl">Usuario</span></div>
+      <div class="step-line"></div>
+      <div class="asign-step" id="step-ind-3"><span class="step-num">3</span><span class="step-lbl">Activo</span></div>
+      <div class="step-line"></div>
+      <div class="asign-step" id="step-ind-4"><span class="step-num">4</span><span class="step-lbl">Detalle</span></div>
+    </div>
+    <div id="asign-step-1" class="asign-step-panel">
+      <p class="step-hint">Selecciona el área:</p>
+      <div id="area-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px;"></div>
+      <div class="modal-actions"><button class="btn btn-primary" id="btn-step1-next" disabled>Siguiente →</button></div>
+    </div>
+    <div id="asign-step-2" class="asign-step-panel hidden">
+      <p class="step-hint">Colaboradores en <strong id="area-seleccionada-label">—</strong>:</p>
+      <div id="usuario-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px;"></div>
+      <div class="modal-actions"><button class="btn" id="btn-step2-back">← Volver</button><button class="btn btn-primary" id="btn-step2-next" disabled>Siguiente →</button></div>
+    </div>
+    <div id="asign-step-3" class="asign-step-panel hidden">
+      <p class="step-hint">Selecciona activo para <strong id="usuario-seleccionado-label">—</strong>:</p>
+      <input class="input" type="text" id="as-buscar-activo" placeholder="Buscar por tipo, marca, código..." style="margin-bottom:10px;">
+      <div id="activo-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-height:240px;overflow-y:auto;"></div>
+      <div class="modal-actions"><button class="btn" id="btn-step3-back">← Volver</button><button class="btn btn-primary" id="btn-step3-next" disabled>Siguiente →</button></div>
+    </div>
+    <div id="asign-step-4" class="asign-step-panel hidden">
+      <div id="asign-resumen" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;font-size:13px;"></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Fecha de entrega</label><input class="input" id="as-fecha" type="date"></div>
+        <div class="form-group"><label>Estado</label><select class="select" id="as-estado"><option>Activa</option><option>Devuelta</option></select></div>
+        <div class="form-group full"><label>Observaciones / Accesorios</label><input class="input" id="as-obs" placeholder="Condición del equipo, cargador, funda..."></div>
+      </div>
+      <div class="modal-actions"><button class="btn" id="btn-step4-back">← Volver</button><button class="btn btn-primary" id="btn-save-asignacion">💾 Confirmar asignación</button></div>
+    </div>
+  </div>
+</div>

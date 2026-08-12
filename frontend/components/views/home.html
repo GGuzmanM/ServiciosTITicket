@@ -1,0 +1,36 @@
+<div id="page-home" class="page active">
+  <div class="home-grid">
+    <div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Activos</div><div class="stat-value stat-blue" id="hs-total">0</div><div class="stat-sub">inventariados</div></div>
+        <div class="stat-card"><div class="stat-label">Asignados</div><div class="stat-value stat-green" id="hs-asig">0</div><div class="stat-sub">en uso</div></div>
+        <div class="stat-card"><div class="stat-label">Disponibles</div><div class="stat-value stat-warn" id="hs-disp">0</div><div class="stat-sub">libres</div></div>
+        <div class="stat-card"><div class="stat-label">Incidencias</div><div class="stat-value stat-red" id="hs-inc">0</div><div class="stat-sub">abiertas</div></div>
+      </div>
+      <div class="card">
+        <div class="section-header"><h2>Últimas asignaciones</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Activo</th><th>Asignado a</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="home-asig-tbody"></tbody></table></div>
+      </div>
+    </div>
+    <div class="alerts-section">
+      <div class="card card-sm">
+        <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">⚡ Alertas del sistema</h2>
+        <div class="maint-placeholder"><p>🔔</p><p style="font-weight:500;color:var(--text2);margin-bottom:4px;">Alertas de mantenimiento</p><p>Próximamente: notificaciones preventivas con 5 días laborables de anticipación</p></div>
+      </div>
+      <div class="card card-sm">
+        <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">📌 Accesos rápidos</h2>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn" style="width:100%;justify-content:flex-start;" id="btn-quick-activo">➕ Nuevo activo</button>
+          <button class="btn" style="width:100%;justify-content:flex-start;" id="btn-quick-combo">📦 Gestionar combos</button>
+          <button class="btn" style="width:100%;justify-content:flex-start;" id="btn-quick-reporte">📋 Crear reporte</button>
+        </div>
+      </div>
+      <div class="card card-sm">
+        <h2 style="font-size:14px;margin-bottom:10px;color:var(--text2);">👤 Sesión actual</h2>
+        <p style="font-size:13px;"><strong id="home-user-name">Super Admin</strong></p>
+        <p class="text-sm text-muted" id="home-user-email">admin@pymcourier.pe</p>
+        <span class="role-pill role-superadmin" style="margin-top:8px;display:inline-block;" id="home-user-role">Super Administrador</span>
+      </div>
+    </div>
+  </div>
+</div>

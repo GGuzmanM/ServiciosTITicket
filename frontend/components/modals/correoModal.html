@@ -1,0 +1,17 @@
+<div class="modal-overlay" id="modal-nuevo-correo">
+  <div class="modal">
+    <div class="modal-header"><h3>📧 Registrar correo corporativo</h3><button class="modal-close" data-close="modal-nuevo-correo">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Dirección de correo</label><input class="input" id="c-correo" placeholder="usuario@empresa.com"></div>
+      <div class="form-group"><label>Tipo</label><select class="select" id="c-tipo"><option>Outlook</option><option>Gmail</option><option>Otro</option></select></div>
+      <div class="form-group"><label>Asignado a</label><input class="input" id="c-asignado" placeholder="Nombre del colaborador"></div>
+      <div class="form-group"><label>Área</label><input class="input" id="c-area" placeholder="Área o departamento"></div>
+      <div class="form-group full"><label>Contraseña</label>
+        <div class="pwd-field"><input class="input" id="c-pwd" type="password" placeholder="Contraseña"><button class="pwd-toggle" data-toggle-pwd="c-pwd">👁</button></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-close="modal-nuevo-correo">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-correo">💾 Guardar correo</button>
+    </div>
+  </div>
+</div>

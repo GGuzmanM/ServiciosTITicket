@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AssetTI — Gestión de Activos Tecnológicos (Modular)</title>
+
+  <!-- Fuentes Google -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Librería jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Estilos CSS Modularizados (Capa de Presentación) -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- PÁGINA DE LOGIN -->
+  <div id="login-page">
+    <div class="login-box">
+      <div class="login-logo">
+        <span class="big-icon">🖥️</span>
+        <h1>Asset<span>TI</span></h1>
+        <p>Sistema de Gestión de Activos Tecnológicos</p>
+      </div>
+      <div class="login-form">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input class="input" id="login-user" type="text" value="admin@pymcourier.pe">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="pwd-field">
+            <input class="input" id="login-pass" type="password" value="1234">
+            <button class="pwd-toggle" data-toggle-pwd="login-pass">👁</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-do-login" style="width:100%;justify-content:center;padding:10px;">Iniciar Sesión</button>
+      </div>
+      <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;">SuperAdmin: admin@pymcourier.pe / 1234</p>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL (SPA MODULAR) -->
+  <div id="app" class="hidden" style="display:flex;width:100%;height:100vh;">
+
+    <!-- SIDEBAR DE NAVEGACIÓN -->
+    <aside id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🖥️</div>
+        <div class="brand-text">Asset<span>TI</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle">◀</button>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Principal</div>
+        <div class="nav-item active" data-page="home"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></div>
+        <div class="nav-section-label">Gestión</div>
+        <div class="nav-item" data-page="activos"><span class="nav-icon">💻</span><span class="nav-label">Activos</span></div>
+        <div class="nav-item nav-sub" data-page="asignaciones"><span class="nav-icon">🔗</span><span class="nav-label">Asignaciones</span></div>
+        <div class="nav-item nav-sub" data-page="combos"><span class="nav-icon">📦</span><span class="nav-label">Combos de equipo</span></div>
+        <div class="nav-item" data-page="correos"><span class="nav-icon">📧</span><span class="nav-label">Correos</span></div>
+        <div class="nav-item" data-page="reportes"><span class="nav-icon">📋</span><span class="nav-label">Reportes</span><span class="nav-badge" id="badge-reportes">0</span></div>
+        <div class="nav-section-label">Cuenta</div>
+        <div class="nav-item" data-page="perfil"><span class="nav-icon">👤</span><span class="nav-label">Mi Perfil</span></div>
+        <div class="nav-item" data-page="usuarios"><span class="nav-icon">👥</span><span class="nav-label">Usuarios</span></div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="nav-item" id="btn-do-logout" style="color:var(--danger);"><span class="nav-icon" style="color:var(--danger);">🚪</span><span class="nav-label">Cerrar Sesión</span></div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div id="main">
+      <header id="topbar">
+        <span class="topbar-title" id="topbar-title">Inicio</span>
+        <div class="topbar-clock"><span class="clock-time" id="clock-time">--:--:--</span><span class="clock-date" id="clock-date">--</span></div>
+        <div class="topbar-avatar" title="SuperAdmin">SA</div>
+      </header>
+
+      <!-- CONTENEDOR DINÁMICO DE VISTAS SEGMENTADAS -->
+      <main id="content"></main>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR DINÁMICO DE MODALES SEGMENTADOS -->
+  <div id="modals-container"></div>
+
+  <!-- Controlador Modular Principal (ES Module) -->
+  <script type="module" src="js/app_modular.js"></script>
+</body>
+</html>
