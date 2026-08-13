@@ -7,10 +7,10 @@ import os
 import sys
 try:
     from dotenv import load_dotenv
-    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
     load_dotenv(os.path.join(BASE_DIR, ".env"))
 except ImportError:
-    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
     env_path = os.path.join(BASE_DIR, ".env")
     if os.path.exists(env_path):
         with open(env_path, "r", encoding="utf-8") as f:
@@ -54,7 +54,9 @@ def get_db_connection():
 
     # Contingencia SQLite
     import sqlite3
-    db_path = os.path.join(BASE_DIR, "database", "assetti.db")
+    db_dir = os.path.join(BASE_DIR, "database")
+    os.makedirs(db_dir, exist_ok=True)
+    db_path = os.path.join(db_dir, "assetti.db")
     conn = sqlite3.connect(db_path)
     conn.row_factory = dict_factory
     conn.execute("PRAGMA foreign_keys = ON;")

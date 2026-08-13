@@ -141,12 +141,26 @@ def run_migrations():
                 cursor.execute(sql_script)
                 cursor.execute("INSERT INTO schema_migrations (version) VALUES (%s)", (file_name,))
             else:
+                # Omitir migraciones exclusivas de PostgreSQL (como secuencias DO $$)
+                if "DO $$" in sql_script:
+                    print(f"[MIGRATOR] Omitiendo migración exclusiva de PostgreSQL en SQLite: {file_name}")
+                    cursor.execute("INSERT INTO schema_migrations (version) VALUES (?)", (file_name,))
+                    conn.commit()
+                    continue
+
                 # Adaptación sintaxis para SQLite
                 sql_sqlite = sql_script.replace("SERIAL PRIMARY KEY", "INTEGER PRIMARY KEY AUTOINCREMENT")
                 sql_sqlite = sql_sqlite.replace("VARCHAR(100)", "TEXT").replace("VARCHAR(150)", "TEXT").replace("VARCHAR(255)", "TEXT").replace("VARCHAR(50)", "TEXT").replace("VARCHAR(20)", "TEXT")
                 sql_sqlite = sql_sqlite.replace("TIMESTAMP", "DATETIME")
                 sql_sqlite = sql_sqlite.replace("ON CONFLICT (id) DO NOTHING", "ON CONFLICT DO NOTHING")
-                cursor.executescript(sql_sqlite)
+                sql_sqlite = sql_sqlite.replace("ADD COLUMN IF NOT EXISTS", "ADD COLUMN")
+                try:
+                    cursor.executescript(sql_sqlite)
+                except Exception as e_sql:
+                    if "duplicate column name" in str(e_sql).lower():
+                        pass
+                    else:
+                        raise e_sql
                 cursor.execute("INSERT INTO schema_migrations (version) VALUES (?)", (file_name,))
                 conn.commit()
 

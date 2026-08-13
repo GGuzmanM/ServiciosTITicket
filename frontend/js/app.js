@@ -6,8 +6,33 @@
 class App {
 
   static async init() {
+    this.initTheme();
     this.startClock();
     this.bindEvents();
+  }
+
+  static initTheme() {
+    const savedTheme = localStorage.getItem('assetti-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    this.updateThemeBtn(savedTheme);
+  }
+
+  static toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('assetti-theme', next);
+    this.updateThemeBtn(next);
+  }
+
+  static updateThemeBtn(theme) {
+    const btn = document.getElementById('theme-toggle-btn');
+    if (!btn) return;
+    if (theme === 'light') {
+      btn.innerHTML = '<span class="theme-icon">☀️</span><span class="theme-text">Modo Claro</span>';
+    } else {
+      btn.innerHTML = '<span class="theme-icon">🌙</span><span class="theme-text">Modo Oscuro</span>';
+    }
   }
 
   static startClock() {
@@ -636,6 +661,68 @@ window.UI = {
         alert(e.message);
       }
     }
+  },
+
+  filtrarCombos(query) {
+    const q = (query || '').toLowerCase().trim();
+    if (!q) {
+      UIRenderer.renderCombos();
+      return;
+    }
+    const filtered = state.combos.filter(c => {
+      const matchId = (c.id || '').toLowerCase().includes(q);
+      const matchUsuario = (c.usuario || '').toLowerCase().includes(q);
+      const matchArea = (c.area || '').toLowerCase().includes(q);
+      const matchTipo = (c.tipo || '').toLowerCase().includes(q);
+      const matchComp = c.componentes && c.componentes.some(comp => {
+        const activo = state.activos.find(a => a.id === comp.activo_id);
+        return activo && (
+          (activo.codigo || '').toLowerCase().includes(q) ||
+          (activo.marca || '').toLowerCase().includes(q) ||
+          (activo.modelo || '').toLowerCase().includes(q)
+        );
+      });
+      return matchId || matchUsuario || matchArea || matchTipo || matchComp;
+    });
+    UIRenderer.renderCombos(filtered);
+  },
+
+  filtrarActivos(query) {
+    const q = (query || '').toLowerCase().trim();
+    if (!q) {
+      UIRenderer.renderActivos();
+      return;
+    }
+    const filtered = state.activos.filter(a => 
+      (a.codigo || '').toLowerCase().includes(q) ||
+      (a.tipo || '').toLowerCase().includes(q) ||
+      (a.marca || '').toLowerCase().includes(q) ||
+      (a.modelo || '').toLowerCase().includes(q) ||
+      (a.serie || '').toLowerCase().includes(q) ||
+      (a.estado || '').toLowerCase().includes(q) ||
+      (a.asignado || '').toLowerCase().includes(q)
+    );
+    UIRenderer.renderActivos(filtered);
+  },
+
+  filtrarAsignaciones(query) {
+    const q = (query || '').toLowerCase().trim();
+    if (!q) {
+      UIRenderer.renderAsignaciones();
+      return;
+    }
+    const filtered = state.asignaciones.filter(a => {
+      const ac = state.activos.find(x => x.id === a.activo_id);
+      const codigo = ac ? ac.codigo : '';
+      const marcaModelo = ac ? (ac.marca + ' ' + ac.modelo) : '';
+      return (a.num || '').toLowerCase().includes(q) ||
+        (a.usuario || '').toLowerCase().includes(q) ||
+        (a.area || '').toLowerCase().includes(q) ||
+        (a.estado || '').toLowerCase().includes(q) ||
+        codigo.toLowerCase().includes(q) ||
+        marcaModelo.toLowerCase().includes(q);
+    });
+    UIRenderer.renderAsignaciones(filtered);
   }
 };
 

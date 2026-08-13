@@ -31,10 +31,35 @@ import { PdfModal } from './modals/pdfModal.js';
 export class AppModular {
 
   static async init() {
+    this.initTheme();
     this.startClock();
     await this.loadHTMLComponents();
     this.initRouter();
     this.bindEvents();
+  }
+
+  static initTheme() {
+    const savedTheme = localStorage.getItem('assetti-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    this.updateThemeBtn(savedTheme);
+  }
+
+  static toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('assetti-theme', next);
+    this.updateThemeBtn(next);
+  }
+
+  static updateThemeBtn(theme) {
+    const btn = document.getElementById('theme-toggle-btn');
+    if (!btn) return;
+    if (theme === 'light') {
+      btn.innerHTML = '<span class="theme-icon">☀️</span><span class="theme-text">Modo Claro</span>';
+    } else {
+      btn.innerHTML = '<span class="theme-icon">🌙</span><span class="theme-text">Modo Oscuro</span>';
+    }
   }
 
   static startClock() {
@@ -230,6 +255,12 @@ export class AppModular {
       // Sidebar toggle
       if (target.id === 'sidebar-toggle' || target.closest('#sidebar-toggle')) {
         this.toggleSidebar();
+        return;
+      }
+
+      // Theme toggle
+      if (target.id === 'theme-toggle-btn' || target.closest('#theme-toggle-btn')) {
+        this.toggleTheme();
         return;
       }
 

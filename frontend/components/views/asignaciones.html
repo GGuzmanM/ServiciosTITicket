@@ -1,12 +1,18 @@
 <div id="page-asignaciones" class="page">
   <div class="section-header">
-    <h2>Asignaciones de Activos</h2>
+    <div>
+      <h2>Asignaciones de Activos</h2>
+      <p class="text-sm text-muted">Historial de entrega y devolución de equipos a colaboradores</p>
+    </div>
     <div class="flex gap-2" style="align-items:center;">
+      <div class="search-bar">
+        <input type="text" class="input" placeholder="Buscar acta, usuario, área..." oninput="UI.filtrarAsignaciones(this.value)">
+      </div>
       <button class="btn btn-primary" id="btn-nueva-asignacion">🔗 Nueva asignación</button>
     </div>
   </div>
   <div class="stats-grid" style="margin-bottom:20px;">
-    <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value stat-blue" id="asign-stat-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total Asignaciones</div><div class="stat-value stat-blue" id="asign-stat-total">0</div></div>
     <div class="stat-card"><div class="stat-label">Activas</div><div class="stat-value stat-green" id="asign-stat-activas">0</div></div>
     <div class="stat-card"><div class="stat-label">Devueltas</div><div class="stat-value stat-warn" id="asign-stat-devueltas">0</div></div>
   </div>

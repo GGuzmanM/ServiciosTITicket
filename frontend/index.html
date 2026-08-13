@@ -74,6 +74,10 @@
     <div id="main">
       <header id="topbar">
         <span class="topbar-title" id="topbar-title">Inicio</span>
+        <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="App.toggleTheme()" title="Cambiar Tema">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-text">Modo Oscuro</span>
+        </button>
         <div class="topbar-clock"><span class="clock-time" id="clock-time">--:--:--</span><span class="clock-date" id="clock-date">--</span></div>
         <div class="topbar-avatar" title="SuperAdmin">SA</div>
       </header>
@@ -121,8 +125,14 @@
         <!-- ACTIVOS TI -->
         <div id="page-activos" class="page">
           <div class="section-header">
-            <h2>Activos TI</h2>
-            <div class="flex gap-2">
+            <div>
+              <h2>Activos TI</h2>
+              <p class="text-sm text-muted">Inventario completo de equipos y componentes tecnológicos</p>
+            </div>
+            <div class="flex gap-2" style="align-items:center;">
+              <div class="search-bar">
+                <input type="text" class="input" placeholder="Buscar por código, serie, marca..." oninput="UI.filtrarActivos(this.value)">
+              </div>
               <button class="btn btn-primary" onclick="App.openModal('modal-nuevo-activo')">➕ Nuevo activo</button>
             </div>
           </div>
@@ -139,8 +149,14 @@
         <!-- ASIGNACIONES -->
         <div id="page-asignaciones" class="page">
           <div class="section-header">
-            <h2>Asignaciones de Activos</h2>
+            <div>
+              <h2>Asignaciones de Activos</h2>
+              <p class="text-sm text-muted">Historial de entrega y devolución de equipos a colaboradores</p>
+            </div>
             <div class="flex gap-2" style="align-items:center;">
+              <div class="search-bar">
+                <input type="text" class="input" placeholder="Buscar acta, usuario, área..." oninput="UI.filtrarAsignaciones(this.value)">
+              </div>
               <button class="btn btn-primary" onclick="App.openModal('modal-nueva-asignacion')">🔗 Nueva asignación</button>
             </div>
           </div>
@@ -162,8 +178,14 @@
         <!-- COMBOS -->
         <div id="page-combos" class="page">
           <div class="section-header">
-            <h2>Combos de Equipo</h2>
-            <div class="flex gap-2">
+            <div>
+              <h2>Combos de Equipo</h2>
+              <p class="text-sm text-muted">Gestión unificada de estaciones de trabajo PC y Laptops</p>
+            </div>
+            <div class="flex gap-2" style="align-items:center;">
+              <div class="search-bar">
+                <input type="text" class="input" id="search-combos" placeholder="Buscar combo, usuario o área..." oninput="UI.filtrarCombos(this.value)">
+              </div>
               <button class="btn btn-primary" onclick="App.openModal('modal-nuevo-combo')">📦 Nuevo combo</button>
             </div>
           </div>

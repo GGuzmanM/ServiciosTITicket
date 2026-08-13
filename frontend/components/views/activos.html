@@ -1,7 +1,13 @@
 <div id="page-activos" class="page">
   <div class="section-header">
-    <h2>Activos TI</h2>
-    <div class="flex gap-2">
+    <div>
+      <h2>Activos TI</h2>
+      <p class="text-sm text-muted">Inventario completo de equipos y componentes tecnológicos</p>
+    </div>
+    <div class="flex gap-2" style="align-items:center;">
+      <div class="search-bar">
+        <input type="text" class="input" placeholder="Buscar por código, serie, marca..." oninput="UI.filtrarActivos(this.value)">
+      </div>
       <button class="btn btn-primary" id="btn-nuevo-activo">➕ Nuevo activo</button>
     </div>
   </div>

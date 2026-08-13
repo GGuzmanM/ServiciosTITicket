@@ -1,7 +1,13 @@
 <div id="page-combos" class="page">
   <div class="section-header">
-    <h2>Combos de Equipo</h2>
-    <div class="flex gap-2">
+    <div>
+      <h2>Combos de Equipo</h2>
+      <p class="text-sm text-muted">Gestión unificada de estaciones de trabajo PC y Laptops</p>
+    </div>
+    <div class="flex gap-2" style="align-items:center;">
+      <div class="search-bar">
+        <input type="text" class="input" id="search-combos" placeholder="Buscar combo, usuario o área..." oninput="UI.filtrarCombos(this.value)">
+      </div>
       <button class="btn btn-primary" id="btn-nuevo-combo">📦 Nuevo combo</button>
     </div>
   </div>
