@@ -3,22 +3,50 @@
    Encapsulamiento de llamadas fetch() al Backend
    ============================================================ */
 
-const API_BASE_URL = 'http://127.0.0.1:5000/api';
+// Si Flask sirve el frontend (puerto 5000) se usa ruta relativa; si se abre con Live Server u otro puerto, se apunta al backend local
+const API_BASE_URL = (location.port === '5000') ? '/api' : 'http://127.0.0.1:5000/api';
+
+const TOKEN_KEY = 'assetti-token';
+
+/**
+ * Sesión del cliente: el JWT se guarda en localStorage para sobrevivir a F5
+ * y al cierre de la pestaña, hasta que expire o se cierre sesión.
+ */
+export const Session = {
+  getToken() {
+    try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
+  },
+  setToken(token) {
+    try { localStorage.setItem(TOKEN_KEY, token); } catch (e) { /* almacenamiento bloqueado: la sesión dura hasta F5 */ }
+  },
+  clear() {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* nada que limpiar */ }
+  }
+};
 
 export class ApiClient {
-  
+
   static async request(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
     const headers = {
       'Content-Type': 'application/json',
       ...options.headers
     };
+    const token = Session.getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
 
     try {
       const response = await fetch(url, { ...options, headers });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Error HTTP ${response.status}`);
+        // Token vencido o inválido en cualquier petición (excepto el propio login): avisar al controlador
+        if (response.status === 401 && endpoint !== '/auth/login') {
+          Session.clear();
+          window.dispatchEvent(new CustomEvent('auth:expired', { detail: errorData.message }));
+        }
+        const err = new Error(errorData.message || `Error HTTP ${response.status}`);
+        err.status = response.status;
+        throw err;
       }
       return await response.json();
     } catch (error) {
@@ -29,10 +57,20 @@ export class ApiClient {
 
   // --- Auth ---
   static async login(usuario, password) {
-    return this.request('/auth/login', {
+    const res = await this.request('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ usuario, password })
     });
+    if (res.token) Session.setToken(res.token);
+    return res;
+  }
+
+  static async me() {
+    return this.request('/auth/me');
+  }
+
+  static logout() {
+    Session.clear();
   }
 
   // --- Activos ---

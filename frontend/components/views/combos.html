@@ -1,14 +1,15 @@
 <div id="page-combos" class="page">
   <div class="section-header">
     <div>
-      <h2>Combos de Equipo</h2>
-      <p class="text-sm text-muted">Gestión unificada de estaciones de trabajo PC y Laptops</p>
+      <h2>Combos de equipo</h2>
+      <p class="text-sm text-muted">Estaciones de trabajo completas (PC o laptop) y reemplazo de componentes</p>
     </div>
-    <div class="flex gap-2" style="align-items:center;">
-      <div class="search-bar">
-        <input type="text" class="input" id="search-combos" placeholder="Buscar combo, usuario o área..." oninput="UI.filtrarCombos(this.value)">
-      </div>
-      <button class="btn btn-primary" id="btn-nuevo-combo">📦 Nuevo combo</button>
+    <div class="section-actions">
+      <div class="search-bar"><input type="text" class="input" id="search-combos" placeholder="Buscar combo, usuario o área..." data-filter="combos"></div>
+      <button class="btn btn-primary" id="btn-nuevo-combo">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Nuevo combo
+      </button>
     </div>
   </div>
   <div id="combos-container"></div>

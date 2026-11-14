@@ -1,36 +1,160 @@
 <div id="page-home" class="page active">
-  <div class="home-grid">
-    <div>
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-label">Total Activos</div><div class="stat-value stat-blue" id="hs-total">0</div><div class="stat-sub">inventariados</div></div>
-        <div class="stat-card"><div class="stat-label">Asignados</div><div class="stat-value stat-green" id="hs-asig">0</div><div class="stat-sub">en uso</div></div>
-        <div class="stat-card"><div class="stat-label">Disponibles</div><div class="stat-value stat-warn" id="hs-disp">0</div><div class="stat-sub">libres</div></div>
-        <div class="stat-card"><div class="stat-label">Incidencias</div><div class="stat-value stat-red" id="hs-inc">0</div><div class="stat-sub">abiertas</div></div>
+
+  <!-- ═══ INICIO PARA ROL USUARIO: sus equipos y sus tickets ═══ -->
+  <div class="solo-usuario">
+    <div class="welcome-card">
+      <div>
+        <h2 id="uh-saludo">Hola</h2>
+        <p>¿Tienes un problema con tu equipo, correo o accesos? Crea un ticket y el área de TI lo atenderá.</p>
       </div>
-      <div class="card">
-        <div class="section-header"><h2>Últimas asignaciones</h2></div>
-        <div class="table-wrap"><table><thead><tr><th>Activo</th><th>Asignado a</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="home-asig-tbody"></tbody></table></div>
-      </div>
+      <button class="btn btn-primary btn-lg" id="btn-quick-reporte-user">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Nuevo ticket de soporte
+      </button>
     </div>
-    <div class="alerts-section">
-      <div class="card card-sm">
-        <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">⚡ Alertas del sistema</h2>
-        <div class="maint-placeholder"><p>🔔</p><p style="font-weight:500;color:var(--text2);margin-bottom:4px;">Alertas de mantenimiento</p><p>Próximamente: notificaciones preventivas con 5 días laborables de anticipación</p></div>
+
+    <section class="stats-grid stats-3">
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-label">Mis equipos</span><span class="stat-ico tint-blue">💻</span></div>
+        <div class="stat-main"><span class="stat-value stat-blue" id="uh-equipos">0</span><span class="stat-note">a mi cargo</span></div>
       </div>
-      <div class="card card-sm">
-        <h2 style="font-size:14px;margin-bottom:12px;color:var(--text2);">📌 Accesos rápidos</h2>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="btn" style="width:100%;justify-content:flex-start;" id="btn-quick-activo">➕ Nuevo activo</button>
-          <button class="btn" style="width:100%;justify-content:flex-start;" id="btn-quick-combo">📦 Gestionar combos</button>
-          <button class="btn" style="width:100%;justify-content:flex-start;" id="btn-quick-reporte">📋 Crear reporte</button>
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-label">Tickets pendientes</span><span class="stat-ico tint-warn">🎫</span></div>
+        <div class="stat-main"><span class="stat-value stat-warn" id="uh-pendientes">0</span><span class="stat-note" id="uh-pendientes-sub">abiertos o en atención</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span class="stat-label">Tickets resueltos</span><span class="stat-ico tint-green">✅</span></div>
+        <div class="stat-main"><span class="stat-value stat-green" id="uh-resueltos">0</span><span class="stat-note">cerrados</span></div>
+      </div>
+    </section>
+
+    <div class="home-grid">
+      <div class="card card-flush">
+        <div class="card-head">
+          <div><div class="card-title">Mis últimos tickets</div><p class="card-desc">Estado de tus solicitudes al área de TI</p></div>
+          <button class="btn btn-sm" data-page-link="reportes">Ver todos →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>N°</th><th>Tipo</th><th>Descripción</th><th>Estado</th><th>Atendido por</th></tr></thead>
+            <tbody id="uh-tickets"></tbody>
+          </table>
         </div>
       </div>
-      <div class="card card-sm">
-        <h2 style="font-size:14px;margin-bottom:10px;color:var(--text2);">👤 Sesión actual</h2>
-        <p style="font-size:13px;"><strong id="home-user-name">Super Admin</strong></p>
-        <p class="text-sm text-muted" id="home-user-email">admin@pymcourier.pe</p>
-        <span class="role-pill role-superadmin" style="margin-top:8px;display:inline-block;" id="home-user-role">Super Administrador</span>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Mis equipos</div><button class="btn btn-sm" data-page-link="perfil">Mi perfil →</button></div>
+        <div id="uh-equipos-list"></div>
       </div>
     </div>
+  </div>
+
+  <!-- ═══ INICIO PARA ADMINISTRADORES ═══ -->
+  <div class="solo-admin">
+  <!-- KPIs -->
+  <section class="stats-grid" aria-label="Métricas principales">
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Total activos</span>
+        <span class="stat-ico tint-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></span>
+      </div>
+      <div class="stat-main"><span class="stat-value stat-blue" id="hs-total">0</span><span class="stat-note" id="hs-total-note">equipos</span></div>
+      <div class="stat-sub"><span>Inventariados</span><span class="mono" id="hs-total-sub">—</span></div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Asignados</span>
+        <span class="stat-ico tint-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></span>
+      </div>
+      <div class="stat-main"><span class="stat-value stat-green" id="hs-asig">0</span><span class="stat-note" id="hs-asig-note">0% tasa de uso</span></div>
+      <div class="progress green"><span id="hs-asig-bar" style="width:0%"></span></div>
+      <div class="stat-sub" style="border-top:0;padding-top:0;margin-top:6px;"><span>En uso operativo</span><span class="mono" id="hs-asig-sub">0 colaboradores</span></div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Disponibles</span>
+        <span class="stat-ico tint-warn"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg></span>
+      </div>
+      <div class="stat-main"><span class="stat-value stat-warn" id="hs-disp">0</span><span class="stat-note">en almacén</span></div>
+      <div class="stat-sub"><span><span class="dot" style="color:var(--success)"></span> Libres para entrega</span><span class="mono" id="hs-disp-sub">0%</span></div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Incidencias</span>
+        <span class="stat-ico tint-red"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></span>
+      </div>
+      <div class="stat-main"><span class="stat-value stat-red" id="hs-inc">0</span><span class="badge badge-red">Pendientes</span></div>
+      <div class="stat-sub"><span id="hs-inc-sub">—</span><span class="mono" id="hs-inc-crit">0 críticas</span></div>
+    </div>
+  </section>
+
+  <div class="home-grid">
+    <!-- Columna principal -->
+    <div class="home-col">
+      <div class="card card-flush">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Últimas asignaciones <small id="home-asig-total">—</small></div>
+            <p class="card-desc">Historial reciente de entrega de equipos a colaboradores</p>
+          </div>
+          <button class="btn btn-sm" id="btn-home-ver-asig" data-page-link="asignaciones">Ver todas →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Activo / dispositivo</th><th>Asignado a</th><th>Fecha de entrega</th><th>Estado</th></tr></thead>
+            <tbody id="home-asig-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="stat-ico tint-warn" style="border:1px solid var(--warn-line)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+            <div>
+              <div class="card-title">Equipos en mantenimiento o de baja</div>
+              <p class="card-desc">Activos fuera de operación y combos que requieren reemplazo</p>
+            </div>
+          </div>
+          <button class="btn btn-sm" data-page-link="activos">Ver activos →</button>
+        </div>
+        <div class="timeline" id="home-mant-list"></div>
+      </div>
+    </div>
+
+    <!-- Columna lateral -->
+    <div class="alerts-section">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">⚡ Alertas del sistema</div>
+          <span class="chip chip-warn" id="home-alert-count">0 activas</span>
+        </div>
+        <div id="home-alerts"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">📌 Acciones rápidas</div></div>
+        <div class="quick-actions">
+          <button class="btn btn-primary" id="btn-quick-activo">
+            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Nuevo activo
+          </button>
+          <button class="btn" id="btn-quick-asignacion">🔗 Nueva asignación</button>
+          <button class="btn" id="btn-quick-combo">📦 Gestionar combos</button>
+          <button class="btn" id="btn-quick-reporte">🎫 Nuevo ticket</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Distribución por categoría</div>
+          <span class="tag-count" id="home-dist-total">0 items</span>
+        </div>
+        <div class="dist-list" id="home-dist"></div>
+      </div>
+    </div>
+  </div>
   </div>
 </div>

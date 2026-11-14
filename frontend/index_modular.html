@@ -1,96 +1,165 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AssetTI — Gestión de Activos Tecnológicos (Modular)</title>
+  <title>AssetTI — Gestión de Activos TI</title>
 
-  <!-- Fuentes Google -->
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- Tipografías: Inter (UI) y JetBrains Mono (códigos, series, fechas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Librería jsPDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Aplica el tema guardado antes de pintar (evita parpadeo claro/oscuro) -->
+  <script>
+    try {
+      document.documentElement.setAttribute('data-theme', localStorage.getItem('assetti-theme') || 'light');
+      // Con un token guardado se oculta el login mientras se valida la sesión (evita el parpadeo al pulsar F5)
+      if (localStorage.getItem('assetti-token')) document.documentElement.setAttribute('data-restoring', '');
+    } catch (e) {}
+  </script>
 
-  <!-- Estilos CSS Modularizados (Capa de Presentación) -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <!-- PÁGINA DE LOGIN -->
+  <!-- ═══════════ LOGIN ═══════════ -->
   <div id="login-page">
     <div class="login-box">
       <div class="login-logo">
-        <span class="big-icon">🖥️</span>
+        <div class="brand-icon">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+        </div>
         <h1>Asset<span>TI</span></h1>
         <p>Sistema de Gestión de Activos Tecnológicos</p>
       </div>
       <div class="login-form">
         <div class="form-group">
-          <label>Usuario</label>
-          <input class="input" id="login-user" type="text" value="admin@pymcourier.pe">
+          <label for="login-user">Usuario</label>
+          <input class="input" id="login-user" type="email" autocomplete="username" value="admin@pymcourier.pe">
         </div>
         <div class="form-group">
-          <label>Contraseña</label>
+          <label for="login-pass">Contraseña</label>
           <div class="pwd-field">
-            <input class="input" id="login-pass" type="password" value="1234">
-            <button class="pwd-toggle" data-toggle-pwd="login-pass">👁</button>
+            <input class="input" id="login-pass" type="password" autocomplete="current-password" value="1234">
+            <button class="pwd-toggle" type="button" data-toggle-pwd="login-pass" aria-label="Mostrar contraseña">👁</button>
           </div>
         </div>
-        <button class="btn btn-primary" id="btn-do-login" style="width:100%;justify-content:center;padding:10px;">Iniciar Sesión</button>
+        <button class="btn btn-primary" id="btn-do-login" type="button">Iniciar sesión</button>
       </div>
-      <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;">SuperAdmin: admin@pymcourier.pe / 1234</p>
+      <p class="login-foot">SuperAdmin: admin@pymcourier.pe / 1234</p>
     </div>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL (SPA MODULAR) -->
-  <div id="app" class="hidden" style="display:flex;width:100%;height:100vh;">
+  <!-- ═══════════ APLICACIÓN (SPA) ═══════════ -->
+  <div id="app" class="hidden">
 
-    <!-- SIDEBAR DE NAVEGACIÓN -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR -->
     <aside id="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-icon">🖥️</div>
-        <div class="brand-text">Asset<span>TI</span></div>
+        <div class="brand-icon">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Asset<span class="ti">TI</span></span>
+          <span class="brand-sub">PYM Courier Express</span>
+        </div>
       </div>
-      <button class="sidebar-toggle" id="sidebar-toggle">◀</button>
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" title="Contraer menú">◀</button>
+
       <nav class="sidebar-nav">
         <div class="nav-section-label">Principal</div>
-        <div class="nav-item active" data-page="home"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></div>
-        <div class="nav-section-label">Gestión</div>
-        <div class="nav-item" data-page="activos"><span class="nav-icon">💻</span><span class="nav-label">Activos</span></div>
-        <div class="nav-item nav-sub" data-page="asignaciones"><span class="nav-icon">🔗</span><span class="nav-label">Asignaciones</span></div>
-        <div class="nav-item nav-sub" data-page="combos"><span class="nav-icon">📦</span><span class="nav-label">Combos de equipo</span></div>
-        <div class="nav-item" data-page="correos"><span class="nav-icon">📧</span><span class="nav-label">Correos</span></div>
-        <div class="nav-item" data-page="reportes"><span class="nav-icon">📋</span><span class="nav-label">Reportes</span><span class="nav-badge" id="badge-reportes">0</span></div>
-        <div class="nav-section-label">Cuenta</div>
-        <div class="nav-item" data-page="perfil"><span class="nav-icon">👤</span><span class="nav-label">Mi Perfil</span></div>
-        <div class="nav-item" data-page="usuarios"><span class="nav-icon">👥</span><span class="nav-label">Usuarios</span></div>
+        <div class="nav-item active" data-page="home" title="Inicio">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></span>
+          <span class="nav-label">Inicio</span>
+        </div>
+
+        <div class="nav-section-label solo-admin">Gestión de inventario</div>
+        <div class="nav-item" data-page="activos" title="Activos">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span>
+          <span class="nav-label">Activos</span>
+          <span class="nav-count" id="nav-count-activos">0</span>
+        </div>
+        <div class="nav-item" data-page="asignaciones" title="Asignaciones">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg></span>
+          <span class="nav-label">Asignaciones</span>
+        </div>
+        <div class="nav-item" data-page="combos" title="Combos de equipo">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></span>
+          <span class="nav-label">Combos de equipo</span>
+        </div>
+        <div class="nav-item" data-page="correos" title="Correos corporativos">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span>
+          <span class="nav-label">Correos corporativos</span>
+        </div>
+        <div class="nav-item" data-page="reportes" title="Tickets de soporte">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></span>
+          <span class="nav-label">Tickets de soporte</span>
+          <span class="nav-badge" id="badge-reportes" data-count="0">0</span>
+        </div>
+
+        <div class="nav-section-label">Configuración</div>
+        <div class="nav-item" data-page="perfil" title="Mi perfil">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></span>
+          <span class="nav-label">Mi perfil</span>
+        </div>
+        <div class="nav-item" data-page="usuarios" title="Usuarios">
+          <span class="nav-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg></span>
+          <span class="nav-label">Usuarios</span>
+        </div>
       </nav>
+
+      <!-- Cápsula del usuario en sesión -->
       <div class="sidebar-footer">
-        <div class="nav-item" id="btn-do-logout" style="color:var(--danger);"><span class="nav-icon" style="color:var(--danger);">🚪</span><span class="nav-label">Cerrar Sesión</span></div>
+        <div class="user-capsule">
+          <div class="user-capsule-top">
+            <div class="user-capsule-avatar" id="sb-user-avatar">SA</div>
+            <div class="user-capsule-info">
+              <span class="user-capsule-name" id="sb-user-name">—</span>
+              <span class="user-capsule-mail" id="sb-user-mail">—</span>
+            </div>
+          </div>
+          <div class="user-capsule-bottom">
+            <span class="status-pill"><span class="dot dot-pulse"></span><span id="sb-user-rol">Activo</span></span>
+            <button class="logout-link" id="btn-do-logout" type="button" title="Cerrar sesión">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              <span class="logout-text">Cerrar sesión</span>
+            </button>
+          </div>
+        </div>
       </div>
     </aside>
 
     <!-- ÁREA PRINCIPAL -->
     <div id="main">
       <header id="topbar">
-        <span class="topbar-title" id="topbar-title">Inicio</span>
-        <button class="theme-toggle-btn" id="theme-toggle-btn" title="Cambiar Tema">
-          <span class="theme-icon">🌙</span>
-          <span class="theme-text">Modo Oscuro</span>
-        </button>
-        <div class="topbar-clock"><span class="clock-time" id="clock-time">--:--:--</span><span class="clock-date" id="clock-date">--</span></div>
-        <div class="topbar-avatar" title="SuperAdmin">SA</div>
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Abrir menú">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="topbar-title"><span id="topbar-title">Inicio</span><span class="topbar-sep">/</span><span class="topbar-crumb" id="topbar-crumb">Panel general</span></h1>
+          <span class="live-pill" id="live-pill"><span class="dot"></span><span id="live-pill-text">Sincronizado</span></span>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-clock"><span class="clock-time" id="clock-time">--:--:--</span><span class="clock-date" id="clock-date">--</span></div>
+          <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" title="Cambiar tema">
+            <span class="theme-icon">☀️</span><span class="theme-text">Modo claro</span>
+          </button>
+          <div class="topbar-avatar" id="topbar-avatar" title="Mi perfil" data-page-link="perfil">SA</div>
+        </div>
       </header>
 
-      <!-- CONTENEDOR DINÁMICO DE VISTAS SEGMENTADAS -->
+      <!-- Contenedor dinámico de vistas -->
       <main id="content"></main>
     </div>
   </div>
 
-  <!-- CONTENEDOR DINÁMICO DE MODALES SEGMENTADOS -->
+  <!-- Contenedor dinámico de modales -->
   <div id="modals-container"></div>
 
-  <!-- Controlador Modular Principal (ES Module) -->
+  <!-- Controlador principal (ES Module) -->
   <script type="module" src="js/app_modular.js"></script>
 </body>
 </html>

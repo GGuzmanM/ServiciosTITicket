@@ -11,12 +11,15 @@ class ComboRepository:
         conn, engine = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM combos ORDER BY id ASC;")
-        combos = cursor.fetchall()
-        
-        ph = "%s" if engine == "postgres" else "?"
+        combos = [dict(c) for c in cursor.fetchall()]
+
+        # Una sola consulta para todos los componentes (evita el patrón N+1)
+        cursor.execute("SELECT * FROM combo_componentes ORDER BY id ASC;")
+        por_combo = {}
+        for comp in cursor.fetchall():
+            por_combo.setdefault(comp["combo_id"], []).append(comp)
         for combo in combos:
-            cursor.execute(f"SELECT * FROM combo_componentes WHERE combo_id = {ph};", (combo["id"],))
-            combo["componentes"] = cursor.fetchall()
+            combo["componentes"] = por_combo.get(combo["id"], [])
 
         conn.close()
         return combos
@@ -63,6 +66,19 @@ class ComboRepository:
         cursor.execute(
             f"UPDATE combo_componentes SET activo_id = {ph} WHERE combo_id = {ph} AND tipo = {ph};",
             (nuevo_activo_id, combo_id, tipo)
+        )
+        conn.commit()
+        conn.close()
+        return True
+
+    @staticmethod
+    def add_componente(combo_id, tipo, activo_id, requerido=True):
+        conn, engine = get_db_connection()
+        cursor = conn.cursor()
+        ph = "%s" if engine == "postgres" else "?"
+        cursor.execute(
+            f"INSERT INTO combo_componentes (combo_id, tipo, activo_id, requerido) VALUES ({ph}, {ph}, {ph}, {ph});",
+            (combo_id, tipo, activo_id, 1 if requerido else 0)
         )
         conn.commit()
         conn.close()

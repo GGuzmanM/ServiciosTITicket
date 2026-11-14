@@ -1,12 +1,20 @@
 <div id="page-usuarios" class="page">
   <div class="section-header">
-    <h2>Usuarios del sistema</h2>
-    <button class="btn btn-primary" id="btn-nuevo-usuario">➕ Nuevo usuario</button>
+    <div>
+      <h2>Usuarios del sistema</h2>
+      <p class="text-sm text-muted">Colaboradores, roles y equipos asignados<span class="solo-admin"> · <span id="usr-modo"></span></span></p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-primary solo-super" id="btn-nuevo-usuario">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Nuevo usuario
+      </button>
+    </div>
   </div>
-  <div class="card">
+  <div class="card card-flush">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Usuario</th><th>DNI</th><th>Correo sistema</th><th>Contraseña</th><th>Rol</th><th>Área</th><th>Activos</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Usuario</th><th>DNI</th><th>Correo de sistema</th><th class="solo-super">Contraseña</th><th>Rol</th><th>Activos</th><th>Estado</th><th class="actions solo-super">Acciones</th></tr></thead>
         <tbody id="tbody-usuarios"></tbody>
       </table>
     </div>

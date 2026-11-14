@@ -4,19 +4,21 @@
       <h2>Activos TI</h2>
       <p class="text-sm text-muted">Inventario completo de equipos y componentes tecnológicos</p>
     </div>
-    <div class="flex gap-2" style="align-items:center;">
-      <div class="search-bar">
-        <input type="text" class="input" placeholder="Buscar por código, serie, marca..." oninput="UI.filtrarActivos(this.value)">
-      </div>
-      <button class="btn btn-primary" id="btn-nuevo-activo">➕ Nuevo activo</button>
+    <div class="section-actions">
+      <div class="search-bar"><input type="text" class="input" placeholder="Buscar por código, serie, marca, usuario..." data-filter="activos"></div>
+      <button class="btn btn-primary" id="btn-nuevo-activo">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Nuevo activo
+      </button>
     </div>
   </div>
-  <div class="card">
+  <div class="card card-flush">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Código / Sticker</th><th>Tipo</th><th>Marca / Modelo</th><th>Serie</th><th>Combo</th><th>Estado</th><th>Asignado a</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Activo / dispositivo</th><th>Serie</th><th>Combo</th><th>Estado</th><th>Asignado a</th><th style="text-align:right">Acciones</th></tr></thead>
         <tbody id="tbody-activos"></tbody>
       </table>
     </div>
+    <div class="card-foot"><span id="activos-foot">—</span></div>
   </div>
 </div>

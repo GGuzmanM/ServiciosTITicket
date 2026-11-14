@@ -53,11 +53,16 @@ class ReporteRepository:
         return ReporteRepository.get_by_id(new_id)
 
     @staticmethod
-    def update_estado(reporte_id, nuevo_estado):
+    def update_estado(reporte_id, nuevo_estado, tecnico="", fecha_resolucion=None):
         conn, engine = get_db_connection()
         cursor = conn.cursor()
         ph = "%s" if engine == "postgres" else "?"
-        cursor.execute(f"UPDATE reportes_incidencias SET estado = {ph} WHERE id = {ph};", (nuevo_estado, reporte_id))
+        cursor.execute(
+            f"""UPDATE reportes_incidencias
+                SET estado = {ph}, tecnico = {ph}, fecha_resolucion = COALESCE({ph}, fecha_resolucion)
+                WHERE id = {ph};""",
+            (nuevo_estado, tecnico or "", fecha_resolucion, reporte_id)
+        )
         conn.commit()
         conn.close()
         return ReporteRepository.get_by_id(reporte_id)

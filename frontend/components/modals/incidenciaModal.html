@@ -1,26 +1,28 @@
 <div class="modal-overlay" id="modal-nueva-incidencia">
   <div class="modal">
-    <div class="modal-header"><h3>⚠️ Registrar incidencia</h3><button class="modal-close" data-close="modal-nueva-incidencia">✕</button></div>
+    <div class="modal-header"><h3>🎫 Nuevo ticket de soporte</h3><button class="modal-close" data-close="modal-nueva-incidencia">✕</button></div>
     <div class="form-grid">
-      <div class="form-group"><label>Tipo de incidencia</label>
+      <div class="form-group"><label for="i-tipo">Tipo de problema</label>
         <select class="select" id="i-tipo">
-          <option value="Hardware">Hardware</option><option value="Software">Software</option>
-          <option value="Red / Conectividad">Red / Conectividad</option><option value="Periféricos">Periféricos</option>
-          <option value="Seguridad">Seguridad</option><option value="Acceso / Credenciales">Acceso / Credenciales</option>
-          <option value="Correo electrónico">Correo electrónico</option><option value="Otro">Otro</option>
+          <option value="Hardware">💻 Hardware</option><option value="Software">🧩 Software</option>
+          <option value="Red / Conectividad">📡 Red / Conectividad</option><option value="Periféricos">🖱️ Periféricos</option>
+          <option value="Seguridad">🛡️ Seguridad</option><option value="Acceso / Credenciales">🔑 Acceso / Credenciales</option>
+          <option value="Correo electrónico">📧 Correo electrónico</option><option value="Otro">📦 Otro</option>
         </select></div>
-      <div class="form-group full"><label>Descripción detallada</label>
-        <textarea class="input" id="i-desc" rows="3" placeholder="Describe el problema..."></textarea></div>
-      <div class="form-group full"><label>Activo relacionado</label>
-        <input class="input" id="i-activo" placeholder="Ej: LAP1000, impresora..."></div>
-      <div class="form-group full">
-        <label>Reportado por</label>
-        <input class="input" id="i-usuario" readonly style="opacity:.75;" value="Super Admin">
+      <div class="form-group"><label>Prioridad estimada</label>
+        <div class="prio-preview" id="i-prioridad"><span class="badge badge-red">Alta</span><small>se asigna según el tipo</small></div>
       </div>
+      <div class="form-group full"><label for="i-desc">Describe el problema <span style="color:var(--danger);">*</span></label>
+        <textarea class="input" id="i-desc" rows="4" maxlength="1000" placeholder="¿Qué pasó? ¿Desde cuándo? ¿Aparece algún mensaje de error?"></textarea>
+        <small class="field-hint"><span id="i-desc-count">0</span>/1000 · mínimo 10 caracteres</small></div>
+      <div class="form-group"><label for="i-activo">Equipo relacionado</label>
+        <select class="select" id="i-activo"><option value="">— Ninguno / no aplica —</option></select></div>
+      <div class="form-group"><label for="i-usuario">Reportado por</label>
+        <select class="select" id="i-usuario"></select></div>
     </div>
     <div class="modal-actions">
       <button class="btn" data-close="modal-nueva-incidencia">Cancelar</button>
-      <button class="btn btn-primary" id="btn-save-incidencia">📤 Enviar reporte</button>
+      <button class="btn btn-primary" id="btn-save-incidencia">📤 Enviar ticket</button>
     </div>
   </div>
 </div>

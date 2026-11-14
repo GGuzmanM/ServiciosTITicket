@@ -15,11 +15,11 @@
         <label>Código / Sticker <span style="color:var(--accent);font-size:10px;">AUTO</span></label>
         <input class="input" id="a-codigo" readonly style="opacity:.8;font-family:var(--mono);font-weight:500;color:var(--accent);">
       </div>
-      <div class="form-group"><label>Marca</label><input class="input" id="a-marca" placeholder="Dell, HP, Lenovo..."></div>
-      <div class="form-group"><label>Modelo</label><input class="input" id="a-modelo" placeholder="XPS 15, EliteBook..."></div>
-      <div class="form-group"><label>N° de serie</label><input class="input" id="a-serie" placeholder="SN-XXXXXXXX"></div>
+      <div class="form-group"><label>Marca <span style="color:var(--danger);">*</span></label><input class="input" id="a-marca" placeholder="Dell, HP, Lenovo..."></div>
+      <div class="form-group"><label>Modelo <span style="color:var(--danger);">*</span></label><input class="input" id="a-modelo" placeholder="XPS 15, EliteBook..."></div>
+      <div class="form-group"><label>N° de serie <span style="color:var(--danger);">*</span></label><input class="input" id="a-serie" placeholder="SN-XXXXXXXX"></div>
       <div class="form-group"><label>Estado</label>
-        <select class="select" id="a-estado"><option>Disponible</option><option>Asignado</option><option>En mantenimiento</option><option>Dado de baja</option></select>
+        <select class="select" id="a-estado"><option>Disponible</option><option disabled>Asignado</option><option>En mantenimiento</option><option>Dado de baja</option></select>
       </div>
       <div class="form-group full"><label>Observaciones</label><input class="input" id="a-obs" placeholder="Detalles adicionales..."></div>
       <div class="form-group full" id="a-pwd-group" style="display:none;">

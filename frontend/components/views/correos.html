@@ -1,14 +1,20 @@
 <div id="page-correos" class="page">
   <div class="section-header">
-    <h2>Gestión de Correos</h2>
-    <div class="flex gap-2">
-      <button class="btn btn-primary" id="btn-nuevo-correo">➕ Nuevo correo</button>
+    <div>
+      <h2>Correos corporativos</h2>
+      <p class="text-sm text-muted">Cuentas de correo asignadas a colaboradores</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-primary" id="btn-nuevo-correo">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Nuevo correo
+      </button>
     </div>
   </div>
-  <div class="card">
+  <div class="card card-flush">
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Correo</th><th>Tipo</th><th>Asignado a</th><th>Área</th><th>Contraseña</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Correo</th><th>Tipo</th><th>Asignado a</th><th>Contraseña</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead>
         <tbody id="tbody-correos"></tbody>
       </table>
     </div>

@@ -26,6 +26,38 @@ class AsignacionRepository:
         return asignacion
 
     @staticmethod
+    def count_by_activo(activo_id):
+        conn, engine = get_db_connection()
+        cursor = conn.cursor()
+        ph = "%s" if engine == "postgres" else "?"
+        cursor.execute(f"SELECT COUNT(*) AS total FROM asignaciones WHERE activo_id = {ph};", (activo_id,))
+        total = cursor.fetchone()["total"]
+        conn.close()
+        return total
+
+    @staticmethod
+    def get_activa_by_activo(activo_id):
+        conn, engine = get_db_connection()
+        cursor = conn.cursor()
+        ph = "%s" if engine == "postgres" else "?"
+        cursor.execute(
+            f"SELECT * FROM asignaciones WHERE activo_id = {ph} AND estado = 'Activa' ORDER BY id DESC LIMIT 1;",
+            (activo_id,)
+        )
+        asig = cursor.fetchone()
+        conn.close()
+        return asig
+
+    @staticmethod
+    def get_max_id():
+        conn, engine = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT COALESCE(MAX(id), 0) AS max_id FROM asignaciones;")
+        max_id = cursor.fetchone()["max_id"]
+        conn.close()
+        return max_id
+
+    @staticmethod
     def create(num, activo_id, usuario, area, fecha_entrega, estado, obs):
         conn, engine = get_db_connection()
         cursor = conn.cursor()

@@ -1,12 +1,37 @@
 <div id="page-reportes" class="page">
   <div class="section-header">
-    <h2>Reportes de Incidencias</h2>
-    <button class="btn btn-primary" id="btn-nueva-incidencia">➕ Nueva incidencia</button>
+    <div>
+      <h2 id="tk-titulo">Tickets de soporte</h2>
+      <p class="text-sm text-muted" id="tk-subtitulo">Solicitudes al área de TI · flujo Abierto → En proceso → Resuelto</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-primary" id="btn-nueva-incidencia">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Nuevo ticket
+      </button>
+    </div>
   </div>
-  <div class="card">
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">Abiertos</span><span class="stat-ico tint-warn">🟡</span></div><div class="stat-main"><span class="stat-value stat-warn" id="rep-stat-abiertos">0</span><span class="stat-note">sin atender</span></div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">En proceso</span><span class="stat-ico tint-blue">🔧</span></div><div class="stat-main"><span class="stat-value stat-blue" id="rep-stat-proceso">0</span><span class="stat-note">en atención</span></div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">Resueltos</span><span class="stat-ico tint-green">✅</span></div><div class="stat-main"><span class="stat-value stat-green" id="rep-stat-resueltos">0</span><span class="stat-note">cerrados</span></div></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-label">Alta / crítica</span><span class="stat-ico tint-red">🚨</span></div><div class="stat-main"><span class="stat-value stat-red" id="rep-stat-criticos">0</span><span class="stat-note">pendientes</span></div></div>
+  </div>
+
+  <div class="card card-flush">
+    <div class="card-head">
+      <div class="seg-tabs" role="tablist" aria-label="Filtrar tickets por estado">
+        <button class="seg-tab active" type="button" data-tk-filtro="todos">Todos <span id="tk-n-todos">0</span></button>
+        <button class="seg-tab" type="button" data-tk-filtro="Abierto">Abiertos <span id="tk-n-abierto">0</span></button>
+        <button class="seg-tab" type="button" data-tk-filtro="En proceso">En proceso <span id="tk-n-proceso">0</span></button>
+        <button class="seg-tab" type="button" data-tk-filtro="Resuelto">Resueltos <span id="tk-n-resuelto">0</span></button>
+      </div>
+      <div class="search-bar"><input type="text" class="input" placeholder="Buscar ticket, usuario, descripción..." data-filter="reportes"></div>
+    </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>N°</th><th>Usuario</th><th>Tipo</th><th>Descripción</th><th>Prioridad</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>N°</th><th class="solo-admin">Reportado por</th><th>Tipo</th><th>Descripción</th><th>Prioridad</th><th>Estado</th><th>Atendido por</th><th>Fechas</th><th class="actions solo-admin">Acciones</th></tr></thead>
         <tbody id="tbody-reportes"></tbody>
       </table>
     </div>

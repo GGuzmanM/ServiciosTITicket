@@ -3,44 +3,46 @@
    ============================================================ */
 
 import { state } from '../state.js';
-import { tipoIcon, badgeEstado } from '../utils/helpers.js';
+import { tipoIcon, badgeEstado, esc, coincide, COMBO_ESTRUCTURA } from '../utils/helpers.js';
 
 export class CombosView {
-  static render(filtro = null) {
-    const lista = filtro || state.combos;
+  static filtro = '';
+
+  static render(q = CombosView.filtro) {
+    CombosView.filtro = q || '';
     const container = document.getElementById('combos-container');
     if (!container) return;
 
+    const lista = state.combos.filter(c => coincide(CombosView.filtro, c.id, c.usuario, c.area, c.tipo));
+
     if (!lista.length) {
-      container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text3);">📦 Sin combos registrados. Crea el primero.</div>';
+      container.innerHTML = CombosView.filtro
+        ? '<div style="text-align:center;padding:40px;color:var(--text3);">🔍 Sin resultados para la búsqueda.</div>'
+        : '<div style="text-align:center;padding:40px;color:var(--text3);">📦 Sin combos registrados. Crea el primero.</div>';
       return;
     }
 
-    const comboComponentesTipo = {
-      'PC': ['Desktop / CPU', 'Monitor', 'Teclado', 'Mouse', 'Lector de códigos'],
-      'Laptop': ['Laptop', 'Cargador', 'Mouse']
-    };
-    const compRequerido = { 'PC': { 0: true, 1: true, 2: true, 3: true, 4: false }, 'Laptop': { 0: true, 1: true, 2: false } };
+    const activosPorId = new Map(state.activos.map(a => [a.id, a]));
 
     container.innerHTML = lista.map(c => {
-      const tiposEsperados = comboComponentesTipo[c.tipo] || [];
-      const compRows = tiposEsperados.map((tipoComp, idx) => {
-        const comp = c.componentes ? c.componentes.find(x => x.tipo === tipoComp) : null;
-        const activo = comp && comp.activo_id ? state.activos.find(a => a.id === comp.activo_id) : null;
-        const esReq = (compRequerido[c.tipo] || {})[idx] !== false;
+      const compRows = (COMBO_ESTRUCTURA[c.tipo] || []).map(({ tipo: tipoComp, requerido }) => {
+        const comp = (c.componentes || []).find(x => x.tipo === tipoComp);
+        const activo = comp && comp.activo_id ? activosPorId.get(comp.activo_id) : null;
         let estadoLabel = '<span class="badge badge-gray">Sin asignar</span>';
         let acciones = '';
         if (activo) {
           estadoLabel = badgeEstado(activo.estado);
           if (activo.estado === 'En mantenimiento' || activo.estado === 'Dado de baja') {
-            acciones = `<button class="btn btn-warn btn-sm btn-reemplazar-combo" data-combo-id="${c.id}" data-tipo="${tipoComp}">🔄 Reemplazar</button>`;
+            acciones = `<button class="btn btn-warn btn-sm btn-reemplazar-combo" data-combo-id="${esc(c.id)}" data-tipo="${esc(tipoComp)}">🔄 Reemplazar</button>`;
           }
+        } else {
+          acciones = `<button class="btn btn-sm btn-reemplazar-combo" data-combo-id="${esc(c.id)}" data-tipo="${esc(tipoComp)}">➕ Asignar</button>`;
         }
         return `<div class="comp-row">
           <span class="comp-tipo">${tipoIcon(tipoComp)}</span>
           <div class="comp-info">
-            <strong>${tipoComp}${esReq ? ' <span style="color:var(--danger);font-size:10px;">*</span>' : ''}</strong>
-            <span>${activo ? activo.marca + ' ' + activo.modelo + ' — ' + activo.codigo : 'No asignado'}</span>
+            <strong>${esc(tipoComp)}${requerido ? ' <span style="color:var(--danger);font-size:10px;">*</span>' : ''}</strong>
+            <span>${activo ? `${esc(activo.marca)} ${esc(activo.modelo)} — ${esc(activo.codigo)}` : 'No asignado'}</span>
           </div>
           <span class="comp-badge">${estadoLabel}</span>
           ${acciones}
@@ -50,12 +52,12 @@ export class CombosView {
       return `<div class="combo-card">
         <div class="combo-header">
           <div style="display:flex;align-items:center;gap:10px;">
-            <span class="combo-id">${c.id}</span>
+            <span class="combo-id">${esc(c.id)}</span>
             <span class="combo-tag">${c.tipo === 'PC' ? '🖥️ PC Completo' : '💻 Laptop'}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:12px;color:var(--text2);">${c.usuario || 'Sin asignar'} — ${c.area}</span>
-            <button class="btn btn-sm btn-danger btn-eliminar-combo" data-id="${c.id}">🗑️</button>
+            <span style="font-size:12px;color:var(--text2);">${esc(c.usuario || 'Sin asignar')} — ${esc(c.area || '—')}</span>
+            <button class="btn btn-sm btn-danger btn-eliminar-combo" data-id="${esc(c.id)}" title="Eliminar combo">🗑️</button>
           </div>
         </div>
         ${compRows}

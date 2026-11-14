@@ -1,17 +1,32 @@
 # ============================================================
-# CAPA DE VISTA / API: RUTAS DE COMBOS Y REEMPLAZO DE EQUIPO
-# Endpoints REST HTTP para Estaciones de Trabajo
+# CONTROLADOR: RUTAS DE COMBOS Y REEMPLAZO DE EQUIPO
+# Los errores de negocio (ValueError) los traduce el manejador global
 # ============================================================
 
 from flask import Blueprint, request, jsonify
 from src.services.combo_service import ComboService
+from src.utils.auth import usuario_actual, ADMINS
 
 combo_bp = Blueprint("combos", __name__, url_prefix="/api/combos")
 
+
+@combo_bp.before_request
+def solo_administradores():
+    """Todo este módulo es exclusivo de Super Admin y Administrador."""
+    usuario = usuario_actual()
+    if not usuario or usuario["rol"] not in ADMINS:
+        return jsonify({"message": "No tienes permisos para acceder a este módulo.", "code": "forbidden"}), 403
+
+
 @combo_bp.route("", methods=["GET"])
 def get_combos():
-    combos = ComboService.get_all_combos()
-    return jsonify(combos), 200
+    return jsonify(ComboService.get_all_combos()), 200
+
+
+@combo_bp.route("/estructura", methods=["GET"])
+def get_estructura():
+    return jsonify(ComboService.get_estructura()), 200
+
 
 @combo_bp.route("/<string:combo_id>", methods=["GET"])
 def get_combo(combo_id):
@@ -20,28 +35,21 @@ def get_combo(combo_id):
         return jsonify(combo), 200
     return jsonify({"message": "Combo no encontrado"}), 404
 
+
 @combo_bp.route("", methods=["POST"])
 def crear_combo():
-    try:
-        data = request.get_json() or {}
-        nuevo_combo = ComboService.crear_combo(data)
-        return jsonify(nuevo_combo), 201
-    except ValueError as e:
-        return jsonify({"message": str(e)}), 400
+    data = request.get_json(silent=True) or {}
+    return jsonify(ComboService.crear_combo(data)), 201
+
 
 @combo_bp.route("/reemplazar", methods=["POST"])
 def reemplazar_componente():
-    try:
-        data = request.get_json() or {}
-        combo_id = data.get("comboId")
-        tipo = data.get("tipo")
-        nuevo_id = data.get("nuevoActivoId")
-        motivo = data.get("motivo", "Sin especificar")
+    data = request.get_json(silent=True) or {}
+    resultado = ComboService.reemplazar_componente(
+        data.get("comboId"), data.get("tipo"), data.get("nuevoActivoId"), data.get("motivo")
+    )
+    return jsonify(resultado), 200
 
-        resultado = ComboService.reemplazar_componente(combo_id, tipo, nuevo_id, motivo)
-        return jsonify(resultado), 200
-    except ValueError as e:
-        return jsonify({"message": str(e)}), 400
 
 @combo_bp.route("/<string:combo_id>", methods=["DELETE"])
 def eliminar_combo(combo_id):

@@ -4,6 +4,8 @@
    ============================================================ */
 
 import { state } from '../state.js';
+import { esc } from '../utils/helpers.js';
+import { Notify } from '../utils/notify.js';
 
 export class PdfModal {
   static abrirEntrega(asigId, openModalFn) {
@@ -40,7 +42,7 @@ export class PdfModal {
 
     const printWin = window.open('', '_blank', 'width=800,height=900');
     if (!printWin) {
-      alert('Permita las ventanas emergentes para imprimir la vista previa.');
+      Notify.warning('Permite las ventanas emergentes de este sitio en tu navegador para imprimir el acta.', { title: 'Ventana bloqueada' });
       return;
     }
 
@@ -80,13 +82,13 @@ export class PdfModal {
 
     // Información del receptor
     const uReceptor = state.usuarios.find(u => `${u.nombre} ${u.apellido}`.trim().toLowerCase() === (asig.usuario || '').trim().toLowerCase()) || {};
-    const dniReceptor = uReceptor.dni || '—';
-    const areaReceptor = uReceptor.area || asig.area || '—';
-    const nombreReceptor = (asig.usuario || '').toUpperCase();
+    const dniReceptor = esc(uReceptor.dni || '—');
+    const areaReceptor = esc(uReceptor.area || asig.area || '—');
+    const nombreReceptor = esc((asig.usuario || '').toUpperCase());
 
     // Información del entregador
-    const entregadorNombre = (state.currentUser ? state.currentUser.nombre : 'JOSE MALDONADO').toUpperCase();
-    const entregadorDni = (state.currentUser && state.currentUser.dni) ? state.currentUser.dni : '75921504';
+    const entregadorNombre = esc((state.currentUser ? state.currentUser.nombre : 'JOSE MALDONADO').toUpperCase());
+    const entregadorDni = esc((state.currentUser && state.currentUser.dni) ? state.currentUser.dni : '75921504');
     const entregadorCargo = 'Área de TI';
 
     return `
@@ -132,12 +134,12 @@ export class PdfModal {
         <tbody>
           <tr>
             <td style="border:1px solid #000;padding:8px;">1</td>
-            <td style="border:1px solid #000;padding:8px;">${ac ? (ac.tipo + ' ' + ac.modelo) : 'Equipo de Cómputo'}</td>
-            <td style="border:1px solid #000;padding:8px;">${ac ? ac.marca : '—'}</td>
-            <td style="border:1px solid #000;padding:8px;">${ac ? ac.modelo : '—'}</td>
-            <td style="border:1px solid #000;padding:8px;font-size:10px;word-break:break-all;">${ac ? ac.serie : '—'}</td>
-            <td style="border:1px solid #000;padding:8px;font-weight:bold;">${ac ? (ac.estado === 'Asignado' ? 'OPERATIVO' : ac.estado.toUpperCase()) : 'OPERATIVO'}</td>
-            <td style="border:1px solid #000;padding:8px;">${asig.obs || (ac ? ac.obs : '') || 'OPERATIVO'}</td>
+            <td style="border:1px solid #000;padding:8px;">${ac ? esc(ac.tipo + ' ' + ac.modelo) : 'Equipo de Cómputo'}</td>
+            <td style="border:1px solid #000;padding:8px;">${ac ? esc(ac.marca) : '—'}</td>
+            <td style="border:1px solid #000;padding:8px;">${ac ? esc(ac.modelo) : '—'}</td>
+            <td style="border:1px solid #000;padding:8px;font-size:10px;word-break:break-all;">${ac ? esc(ac.serie) : '—'}</td>
+            <td style="border:1px solid #000;padding:8px;font-weight:bold;">${ac ? esc(ac.estado === 'Asignado' ? 'OPERATIVO' : ac.estado.toUpperCase()) : 'OPERATIVO'}</td>
+            <td style="border:1px solid #000;padding:8px;">${esc(asig.obs || (ac ? ac.obs : '') || 'OPERATIVO')}</td>
           </tr>
         </tbody>
       </table>
